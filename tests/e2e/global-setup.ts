@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { rmSync } from "node:fs";
 import { Client } from "pg";
-import { ADMIN } from "./helpers";
+import { ADMIN, ADMIN_2 } from "./helpers";
 
 /** Yalnız TEST_DATABASE_URL bazasını sıfırlayır, miqrasiya və seed edir. */
 export default async function setup() {
@@ -22,7 +22,11 @@ export default async function setup() {
   const npx = (...args: string[]) => execFileSync("npx", args, { env, stdio: "pipe" });
   npx("prisma", "migrate", "deploy");
   npx("tsx", "prisma/seed.ts");
-  npx("tsx", "scripts/create-admin.ts");
+  for (const { email, password } of [ADMIN, ADMIN_2]) {
+    env.ADMIN_EMAIL = email;
+    env.ADMIN_PASSWORD = password;
+    npx("tsx", "scripts/create-admin.ts");
+  }
   await client.query(`UPDATE "SiteSetting" SET data = data || '{"whatsapp":"994000000000"}'`);
   await client.end();
 }

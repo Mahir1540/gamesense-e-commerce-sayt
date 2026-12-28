@@ -3,10 +3,13 @@ import { expect } from "@playwright/test";
 
 export const ADMIN = { email: "admin@gamesense.test", password: "TestAdminPass123" };
 
-export async function adminLogin(page: Page) {
+/** Şifrəsi testdə dəyişən ayrıca admin: digər testlərin sessiyası bağlanmasın. */
+export const ADMIN_2 = { email: "admin2@gamesense.test", password: "SecondAdmin123" };
+
+export async function adminLogin(page: Page, admin = ADMIN) {
   await page.goto("/admin/giris");
-  await page.getByLabel("Email").fill(ADMIN.email);
-  await page.getByLabel("Şifrə").fill(ADMIN.password);
+  await page.getByLabel("Email").fill(admin.email);
+  await page.getByLabel("Şifrə").fill(admin.password);
   await page.getByRole("button", { name: "Daxil ol" }).click();
   await expect(page.getByRole("heading", { name: "İcmal" })).toBeVisible();
 }

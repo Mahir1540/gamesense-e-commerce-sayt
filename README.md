@@ -53,7 +53,7 @@ npm run dev
 
 `.env` faylında `DATABASE_URL`, `ADMIN_EMAIL` və `ADMIN_PASSWORD` olmalıdır. Sayt: http://localhost:3000
 
-Admin yaratmaq və ya unudulmuş admin şifrəsini dəyişmək:
+Admin şifrəsi paneldə **Şifrə** bölməsindən dəyişir. Admin yaratmaq və ya unudulmuş şifrəni yeniləmək:
 
 ```bash
 ADMIN_EMAIL=siz@example.com ADMIN_PASSWORD='YeniGucluSifre1' npm run admin:create

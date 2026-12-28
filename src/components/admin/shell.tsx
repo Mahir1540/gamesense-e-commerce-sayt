@@ -9,6 +9,7 @@ import {
   FolderTree,
   Gamepad2,
   History,
+  KeyRound,
   Images,
   LayoutDashboard,
   LayoutList,
@@ -56,6 +57,7 @@ const GROUPS = [
       ["/admin/abuneler", "Abunəçilər", Mail],
       ["/admin/parametrler", "Parametrlər", Settings],
       ["/admin/jurnal", "Jurnal", History],
+      ["/admin/sifre", "Şifrə", KeyRound],
     ],
   },
 ] as const;

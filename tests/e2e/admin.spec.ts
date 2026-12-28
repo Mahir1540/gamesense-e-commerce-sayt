@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { addToCart, adminLogin, fillCheckout } from "./helpers";
+import { ADMIN_2, addToCart, adminLogin, fillCheckout } from "./helpers";
 
 test("admin sahəsi girişsiz və müştəri hesabı ilə bağlıdır", async ({ page, request }) => {
   await page.goto("/admin/mehsullar");
@@ -172,4 +172,37 @@ test("kupon, banner, parametr dəyişikliyi saytda dərhal görünür; açıq te
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});
+
+test("admin şifrəsini paneldən dəyişir, köhnə sessiya və şifrə bağlanır", async ({ page, browser }) => {
+  const other = await (await browser.newContext()).newPage();
+  await adminLogin(other, ADMIN_2);
+  await adminLogin(page, ADMIN_2);
+  await page.goto("/admin/sifre");
+  const submit = async (current: string, next: string, repeat = next) => {
+    await page.getByLabel("Hazırkı şifrə").fill(current);
+    await page.getByLabel("Yeni şifrə", { exact: true }).fill(next);
+    await page.getByLabel("Yeni şifrə, təkrar").fill(repeat);
+    await page.getByRole("button", { name: "Şifrəni dəyiş" }).click();
+  };
+  const next = "ChangedAdmin456";
+  await submit(ADMIN_2.password, "qisa");
+  await expect(page.getByText("Admin şifrəsi ən azı 12 simvol olmalıdır")).toBeVisible();
+  await submit(ADMIN_2.password, next, "BasqaSifre789");
+  await expect(page.getByText("Şifrələr eyni deyil")).toBeVisible();
+  await submit("YanlisSifre123", next);
+  await expect(page.getByText("Hazırkı şifrə yanlışdır.")).toBeVisible();
+  await submit(ADMIN_2.password, next);
+  await expect(page.getByText("Şifrə dəyişdirildi", { exact: true })).toBeVisible();
+
+  await page.goto("/admin/jurnal");
+  await expect(page.getByText("Admin şifrəsi dəyişdirildi").first()).toBeVisible();
+  await other.goto("/admin");
+  await expect(other).toHaveURL(/\/admin\/giris/);
+  await other.getByLabel("Email").fill(ADMIN_2.email);
+  await other.getByLabel("Şifrə").fill(ADMIN_2.password);
+  await other.getByRole("button", { name: "Daxil ol" }).click();
+  await expect(other.getByText("Email və ya şifrə yanlışdır.")).toBeVisible();
+  await adminLogin(other, { email: ADMIN_2.email, password: next });
+  await other.context().close();
 });

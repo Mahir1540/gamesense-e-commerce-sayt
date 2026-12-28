@@ -99,6 +99,17 @@ export const profileSchema = z.object({
   phone: z.union([z.literal("").transform(() => null), zPhone]),
 });
 export const passwordSchema = z.object({ current: z.string().min(1, REQUIRED).max(200), next: zPassword });
+export const adminPasswordSchema = z
+  .object({
+    current: z.string().min(1, REQUIRED).max(200),
+    next: zAdminPassword,
+    repeat: z.string().max(200),
+  })
+  .refine((v) => v.next === v.repeat, { path: ["repeat"], message: "Şifrələr eyni deyil" })
+  .refine((v) => v.next !== v.current, {
+    path: ["next"],
+    message: "Yeni şifrə hazırkından fərqli olmalıdır",
+  });
 export const addressSchema = z.object({
   label: required(40),
   city: required(60),

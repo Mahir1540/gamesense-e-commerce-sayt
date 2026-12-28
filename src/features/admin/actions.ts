@@ -5,6 +5,7 @@ import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 import { ORDER_STATUS, type OrderStatusKey } from "@/lib/labels";
 import {
+  adminPasswordSchema,
   bannerSchema,
   brandSchema,
   bulkSchema,
@@ -19,13 +20,15 @@ import {
 import { discountPercent } from "@/lib/money";
 import { slugify } from "@/lib/utils";
 import { audit } from "@/server/audit";
-import { assertAdmin } from "@/server/auth";
+import { assertAdmin, createSession } from "@/server/auth";
 import { refreshStore } from "@/server/cache";
 import { db } from "@/server/db";
 import { sendStatusEmail } from "@/server/email";
 import { AppError } from "@/server/errors";
 import { run } from "@/server/handle";
 import { changeStatus } from "@/server/orders";
+import { hashPassword, verifyPassword } from "@/server/password";
+import { rateLimit } from "@/server/rate-limit";
 import { bulkUpdate, saveGame as persistGame, saveProduct as persistProduct } from "@/server/products";
 import { refreshRating } from "@/server/reviews";
 import { SETTINGS_KEY } from "@/server/settings";
@@ -44,6 +47,26 @@ function admin<T>(fn: (adminId: string) => Promise<T>) {
 }
 const zId = z.string().min(1).max(40);
 const zBaseline = z.object({ stock: z.number(), variants: z.record(z.string(), z.number()) }).nullable();
+
+/** Bütün köhnə sessiyalar bağlanır, bu cihaz üçün yenisi açılır. */
+export async function changeAdminPassword(input: unknown) {
+  return run(async () => {
+    const { id } = await assertAdmin();
+    const { current, next } = adminPasswordSchema.parse(input);
+    await rateLimit(`password:${id}`, 5, 900);
+    const row = await db.user.findUniqueOrThrow({ where: { id }, select: { passwordHash: true } });
+    if (!(await verifyPassword(current, row.passwordHash)))
+      throw new AppError("Hazırkı şifrə yanlışdır.", 403);
+    const passwordHash = await hashPassword(next);
+    await db.$transaction([
+      db.user.update({ where: { id }, data: { passwordHash } }),
+      db.session.deleteMany({ where: { userId: id } }),
+    ]);
+    await createSession(id, true);
+    await audit(id, "password", "session", null, "Admin şifrəsi dəyişdirildi");
+    return null;
+  });
+}
 
 /* ── Məhsul və oyun ────────────────────────────────────── */
 export async function saveProduct(id: string | null, input: unknown, baseline: unknown) {

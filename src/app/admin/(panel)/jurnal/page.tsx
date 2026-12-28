@@ -13,6 +13,7 @@ const ACTION: Record<string, string> = {
   delete: "Sildi",
   restore: "Bərpa etdi",
   login: "Giriş",
+  password: "Şifrə",
   login_failed: "Uğursuz giriş",
   price: "Qiymət",
   availability: "Mövcudluq",
