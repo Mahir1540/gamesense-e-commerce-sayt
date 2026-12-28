@@ -44,7 +44,14 @@ export interface Quote {
   totals: Totals;
   requiresShipping: boolean;
   coupon: { code: string; error: string | null } | null;
-  deliveryMethods: { code: string; name: string; price: number; freeFrom: number | null; eta: string; needsAddress: boolean }[];
+  deliveryMethods: {
+    code: string;
+    name: string;
+    price: number;
+    freeFrom: number | null;
+    eta: string;
+    needsAddress: boolean;
+  }[];
   deliveryCode: string;
   payments: { code: string; label: string; description: string }[];
 }

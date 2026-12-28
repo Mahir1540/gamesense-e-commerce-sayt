@@ -9,12 +9,28 @@ const find = async (slug: string) => (await getNav()).categories.find((c) => c.s
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = await find((await params).slug);
-  return c ? { title: `${c.name}: qiymətlər və modellər`, description: c.description, alternates: { canonical: `/kateqoriya/${c.slug}` } } : {};
+  return c
+    ? {
+        title: `${c.name}: qiymətlər və modellər`,
+        description: c.description,
+        alternates: { canonical: `/kateqoriya/${c.slug}` },
+      }
+    : {};
 }
 
 export default async function Page({ params, searchParams }: Props) {
   const c = await find((await params).slug);
   if (!c) notFound();
   if (c.art === "game") redirect("/steam-oyunlari");
-  return <CatalogPage title={c.name} description={c.description} path={`/kateqoriya/${c.slug}`} params={await searchParams} kind="ACCESSORY" fixed={{ categories: [c.slug] }} hide="category" />;
+  return (
+    <CatalogPage
+      title={c.name}
+      description={c.description}
+      path={`/kateqoriya/${c.slug}`}
+      params={await searchParams}
+      kind="ACCESSORY"
+      fixed={{ categories: [c.slug] }}
+      hide="category"
+    />
+  );
 }

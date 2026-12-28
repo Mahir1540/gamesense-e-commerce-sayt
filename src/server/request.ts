@@ -11,8 +11,9 @@ export async function clientIp(): Promise<string> {
 }
 
 export function appUrl(): string {
-  const url = process.env.APP_URL
-    || (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`)
-    || "http://localhost:3000";
+  const url =
+    process.env.APP_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) ||
+    "http://localhost:3000";
   return url.replace(/\/$/, "");
 }

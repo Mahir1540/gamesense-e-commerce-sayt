@@ -57,7 +57,10 @@ const zDateOpt = z.string().transform((v, ctx) => {
 });
 const zSlug = text(90).regex(/^[a-z0-9-]*$/, "Yalnız kiçik latın hərfi, rəqəm və -");
 /** http(s) və ya saytdaxili yol; javascript: kimi sxemlər rədd olunur. */
-const zHref = text(500).refine((v) => v === "" || /^\/(?!\/)/.test(v) || /^https?:\/\//.test(v), "Link / və ya https:// ilə başlamalıdır");
+const zHref = text(500).refine(
+  (v) => v === "" || /^\/(?!\/)/.test(v) || /^https?:\/\//.test(v),
+  "Link / və ya https:// ilə başlamalıdır",
+);
 const zImage = zHref;
 const zEmail = z.email("Email düzgün deyil").trim().toLowerCase().max(200);
 const zPhone = z.string().transform((v, ctx) => {
@@ -68,15 +71,27 @@ const zPhone = z.string().transform((v, ctx) => {
   }
   return p;
 });
-const zPassword = z.string().min(8, "Şifrə ən azı 8 simvol olmalıdır").max(200)
-  .regex(/\p{L}/u, "Ən azı bir hərf olmalıdır").regex(/\d/, "Ən azı bir rəqəm olmalıdır");
-export const zAdminPassword = z.string().min(12, "Admin şifrəsi ən azı 12 simvol olmalıdır").max(200)
-  .regex(/\p{Lu}/u, "Ən azı bir böyük hərf olmalıdır").regex(/\p{Ll}/u, "Ən azı bir kiçik hərf olmalıdır")
+const zPassword = z
+  .string()
+  .min(8, "Şifrə ən azı 8 simvol olmalıdır")
+  .max(200)
+  .regex(/\p{L}/u, "Ən azı bir hərf olmalıdır")
+  .regex(/\d/, "Ən azı bir rəqəm olmalıdır");
+export const zAdminPassword = z
+  .string()
+  .min(12, "Admin şifrəsi ən azı 12 simvol olmalıdır")
+  .max(200)
+  .regex(/\p{Lu}/u, "Ən azı bir böyük hərf olmalıdır")
+  .regex(/\p{Ll}/u, "Ən azı bir kiçik hərf olmalıdır")
   .regex(/\d/, "Ən azı bir rəqəm olmalıdır");
 
 /* ── Hesab ─────────────────────────────────────────────── */
 export const loginSchema = z.object({ email: zEmail, password: z.string().min(1, REQUIRED).max(200) });
-export const registerSchema = z.object({ name: required(100).min(2, "Ən azı 2 simvol"), email: zEmail, password: zPassword });
+export const registerSchema = z.object({
+  name: required(100).min(2, "Ən azı 2 simvol"),
+  email: zEmail,
+  password: zPassword,
+});
 export const forgotSchema = z.object({ email: zEmail });
 export const resetSchema = z.object({ token: z.string().min(20).max(200), password: zPassword });
 export const profileSchema = z.object({
@@ -84,7 +99,12 @@ export const profileSchema = z.object({
   phone: z.union([z.literal("").transform(() => null), zPhone]),
 });
 export const passwordSchema = z.object({ current: z.string().min(1, REQUIRED).max(200), next: zPassword });
-export const addressSchema = z.object({ label: required(40), city: required(60), line: required(250), isDefault: z.boolean() });
+export const addressSchema = z.object({
+  label: required(40),
+  city: required(60),
+  line: required(250),
+  isDefault: z.boolean(),
+});
 export const newsletterSchema = z.object({ email: zEmail });
 export const reviewSchema = z.object({
   productId: z.string().max(40),
@@ -143,47 +163,58 @@ const productBase = {
   seoDescription: text(170),
   images: zImages,
 };
-const oldPriceCheck = (v: { price: number; oldPrice: number | null }) => v.oldPrice === null || v.oldPrice > v.price;
+const oldPriceCheck = (v: { price: number; oldPrice: number | null }) =>
+  v.oldPrice === null || v.oldPrice > v.price;
 const oldPriceIssue = { path: ["oldPrice"], message: "Köhnə qiymət yeni qiymətdən böyük olmalıdır" };
 
-export const productSchema = z.object({
-  ...productBase,
-  brandId: text(40),
-  categoryId: required(40),
-  lowStockAt: zInt(0, 1000),
-  colors: z.array(required(40)).max(12),
-  switchType: text(60),
-  sensorType: text(60),
-  dpi: zIntOpt(0, 100_000),
-  connectivity: z.enum(["", "WIRED", "WIRELESS", "HYBRID"]),
-  warrantyMonths: zInt(0, 120),
-  specs: zSpecs,
-  variants: z.array(z.object({
-    id: z.string().max(40).optional(),
-    name: required(80),
-    sku: required(60),
-    colorHex: text(7).regex(/^(#[0-9a-fA-F]{6})?$/, "#RRGGBB"),
-    priceDelta: zSignedMoney,
-    stock: zInt(0, 100_000),
-  })).max(20),
-}).refine(oldPriceCheck, oldPriceIssue);
+export const productSchema = z
+  .object({
+    ...productBase,
+    brandId: text(40),
+    categoryId: required(40),
+    lowStockAt: zInt(0, 1000),
+    colors: z.array(required(40)).max(12),
+    switchType: text(60),
+    sensorType: text(60),
+    dpi: zIntOpt(0, 100_000),
+    connectivity: z.enum(["", "WIRED", "WIRELESS", "HYBRID"]),
+    warrantyMonths: zInt(0, 120),
+    specs: zSpecs,
+    variants: z
+      .array(
+        z.object({
+          id: z.string().max(40).optional(),
+          name: required(80),
+          sku: required(60),
+          colorHex: text(7).regex(/^(#[0-9a-fA-F]{6})?$/, "#RRGGBB"),
+          priceDelta: zSignedMoney,
+          stock: zInt(0, 100_000),
+        }),
+      )
+      .max(20),
+  })
+  .refine(oldPriceCheck, oldPriceIssue);
 export type ProductForm = z.input<typeof productSchema>;
 export type ProductData = z.output<typeof productSchema>;
 
-export const gameSchema = z.object({
-  ...productBase,
-  developer: required(120),
-  publisher: required(120),
-  releaseDate: zDateOpt,
-  genres: z.array(z.enum(GENRES)).min(1, "Ən azı bir janr seçin"),
-  platforms: z.array(required(40)).min(1, "Ən azı bir platforma").max(8),
-  languages: z.array(required(40)).max(40),
-  steamAppId: zIntOpt(1, 100_000_000),
-  steamUrl: text(300).regex(/^(https:\/\/store\.steampowered\.com\/.*)?$/, "Yalnız https://store.steampowered.com/ linki"),
-  licenseStatus: z.enum(["CATALOG_ONLY", "LICENSED_KEY", "OFFICIAL_GIFT"]),
-  licenseNote: text(500),
-  isAvailable: z.boolean(),
-})
+export const gameSchema = z
+  .object({
+    ...productBase,
+    developer: required(120),
+    publisher: required(120),
+    releaseDate: zDateOpt,
+    genres: z.array(z.enum(GENRES)).min(1, "Ən azı bir janr seçin"),
+    platforms: z.array(required(40)).min(1, "Ən azı bir platforma").max(8),
+    languages: z.array(required(40)).max(40),
+    steamAppId: zIntOpt(1, 100_000_000),
+    steamUrl: text(300).regex(
+      /^(https:\/\/store\.steampowered\.com\/.*)?$/,
+      "Yalnız https://store.steampowered.com/ linki",
+    ),
+    licenseStatus: z.enum(["CATALOG_ONLY", "LICENSED_KEY", "OFFICIAL_GIFT"]),
+    licenseNote: text(500),
+    isAvailable: z.boolean(),
+  })
   .refine(oldPriceCheck, oldPriceIssue)
   .refine((v) => v.licenseStatus === "CATALOG_ONLY" || v.licenseNote.length >= 5, {
     path: ["licenseNote"],
@@ -200,43 +231,85 @@ export const bulkSchema = z.object({
 
 /* ── Admin: sadə bölmələr ──────────────────────────────── */
 export const categorySchema = z.object({
-  name: required(80), slug: zSlug, description: text(500),
+  name: required(80),
+  slug: zSlug,
+  description: text(500),
   art: z.enum(Object.keys(ART_KINDS) as [keyof typeof ART_KINDS]),
-  imageUrl: zImage, sortOrder: zInt(0, 1000), isActive: z.boolean(),
+  imageUrl: zImage,
+  sortOrder: zInt(0, 1000),
+  isActive: z.boolean(),
 });
 export const brandSchema = z.object({
-  name: required(80), slug: zSlug, logoUrl: zImage, sortOrder: zInt(0, 1000), isActive: z.boolean(),
+  name: required(80),
+  slug: zSlug,
+  logoUrl: zImage,
+  sortOrder: zInt(0, 1000),
+  isActive: z.boolean(),
 });
-export const couponSchema = z.object({
-  code: required(40).toUpperCase().regex(/^[A-Z0-9_-]+$/, "Yalnız latın hərfi, rəqəm, - və _"),
-  type: z.enum(["PERCENT", "FIXED"]),
-  value: zMoney, minSubtotal: zMoneyOpt, usageLimit: zIntOpt(1),
-  startsAt: zDateOpt, endsAt: zDateOpt, isActive: z.boolean(),
-}).refine((v) => v.type === "FIXED" || (v.value >= 100 && v.value <= 10_000 && v.value % 100 === 0), {
-  path: ["value"], message: "Faiz 1–100 arası tam ədəd olmalıdır",
-});
+export const couponSchema = z
+  .object({
+    code: required(40)
+      .toUpperCase()
+      .regex(/^[A-Z0-9_-]+$/, "Yalnız latın hərfi, rəqəm, - və _"),
+    type: z.enum(["PERCENT", "FIXED"]),
+    value: zMoney,
+    minSubtotal: zMoneyOpt,
+    usageLimit: zIntOpt(1),
+    startsAt: zDateOpt,
+    endsAt: zDateOpt,
+    isActive: z.boolean(),
+  })
+  .refine((v) => v.type === "FIXED" || (v.value >= 100 && v.value <= 10_000 && v.value % 100 === 0), {
+    path: ["value"],
+    message: "Faiz 1–100 arası tam ədəd olmalıdır",
+  });
 export const bannerSchema = z.object({
   placement: z.enum(["HERO", "CAMPAIGN", "TOPBAR"]),
-  title: required(120), subtitle: text(250), ctaText: text(40), ctaHref: zHref, imageUrl: zImage,
-  sortOrder: zInt(0, 1000), startsAt: zDateOpt, endsAt: zDateOpt, isActive: z.boolean(),
+  title: required(120),
+  subtitle: text(250),
+  ctaText: text(40),
+  ctaHref: zHref,
+  imageUrl: zImage,
+  sortOrder: zInt(0, 1000),
+  startsAt: zDateOpt,
+  endsAt: zDateOpt,
+  isActive: z.boolean(),
 });
 export const homeSectionSchema = z.object({
-  title: required(120), subtitle: text(200), itemLimit: zInt(1, 24), sortOrder: zInt(0, 1000), isActive: z.boolean(),
+  title: required(120),
+  subtitle: text(200),
+  itemLimit: zInt(1, 24),
+  sortOrder: zInt(0, 1000),
+  isActive: z.boolean(),
 });
 
 /* ── Sayt parametrləri ─────────────────────────────────── */
 const zSocial = text(300).refine((v) => v === "" || /^https:\/\//.test(v), "https:// ilə başlamalıdır");
 export const settingsFormSchema = z.object({
   logoUrl: zImage,
-  phone: text(40), whatsapp: text(20).regex(/^\+?[\d\s()-]*$/, "Yalnız rəqəmlər"),
-  email: text(200), address: text(250), workingHours: text(120),
-  instagram: zSocial, facebook: zSocial, tiktok: zSocial, youtube: zSocial,
+  phone: text(40),
+  whatsapp: text(20).regex(/^\+?[\d\s()-]*$/, "Yalnız rəqəmlər"),
+  email: text(200),
+  address: text(250),
+  workingHours: text(120),
+  instagram: zSocial,
+  facebook: zSocial,
+  tiktok: zSocial,
+  youtube: zSocial,
   deliveryRules: text(5000),
-  deliveryMethods: z.array(z.object({
-    code: required(40).regex(/^[a-z0-9-]+$/, "Kiçik latın hərfi, rəqəm, -"),
-    name: required(80), price: zMoney, freeFrom: zMoneyOpt, eta: text(80),
-    needsAddress: z.boolean(), isActive: z.boolean(),
-  })).min(1, "Ən azı bir çatdırılma üsulu"),
+  deliveryMethods: z
+    .array(
+      z.object({
+        code: required(40).regex(/^[a-z0-9-]+$/, "Kiçik latın hərfi, rəqəm, -"),
+        name: required(80),
+        price: zMoney,
+        freeFrom: zMoneyOpt,
+        eta: text(80),
+        needsAddress: z.boolean(),
+        isActive: z.boolean(),
+      }),
+    )
+    .min(1, "Ən azı bir çatdırılma üsulu"),
   faqs: z.array(z.object({ q: required(200), a: required(2000) })).max(30),
 });
 export type SettingsForm = z.input<typeof settingsFormSchema>;

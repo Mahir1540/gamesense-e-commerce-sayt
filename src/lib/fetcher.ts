@@ -1,10 +1,16 @@
 export class ApiError extends Error {
-  constructor(message: string, readonly status: number) {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
     super(message);
   }
 }
 
-export async function api<T = unknown>(url: string, init?: { method?: string; body?: unknown; signal?: AbortSignal }): Promise<T> {
+export async function api<T = unknown>(
+  url: string,
+  init?: { method?: string; body?: unknown; signal?: AbortSignal },
+): Promise<T> {
   let res: Response;
   try {
     res = await fetch(url, {
@@ -12,7 +18,10 @@ export async function api<T = unknown>(url: string, init?: { method?: string; bo
       signal: init?.signal,
       ...(init?.body instanceof FormData
         ? { body: init.body }
-        : init?.body !== undefined && { body: JSON.stringify(init.body), headers: { "Content-Type": "application/json" } }),
+        : init?.body !== undefined && {
+            body: JSON.stringify(init.body),
+            headers: { "Content-Type": "application/json" },
+          }),
     });
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") throw error;

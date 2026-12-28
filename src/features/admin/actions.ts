@@ -4,7 +4,18 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 import { ORDER_STATUS, type OrderStatusKey } from "@/lib/labels";
-import { bannerSchema, brandSchema, bulkSchema, categorySchema, couponSchema, gameSchema, homeSectionSchema, productSchema, settingsFormSchema, zMoney } from "@/lib/schemas";
+import {
+  bannerSchema,
+  brandSchema,
+  bulkSchema,
+  categorySchema,
+  couponSchema,
+  gameSchema,
+  homeSectionSchema,
+  productSchema,
+  settingsFormSchema,
+  zMoney,
+} from "@/lib/schemas";
 import { discountPercent } from "@/lib/money";
 import { slugify } from "@/lib/utils";
 import { audit } from "@/server/audit";
@@ -40,7 +51,14 @@ export async function saveProduct(id: string | null, input: unknown, baseline: u
     const data = productSchema.parse(input);
     const base = zBaseline.parse(baseline);
     const res = await db.$transaction((tx) => persistProduct(id && zId.parse(id), data, base, tx));
-    await audit(by, id ? "update" : "create", "product", res.id, res.name, res.changes as Prisma.InputJsonValue);
+    await audit(
+      by,
+      id ? "update" : "create",
+      "product",
+      res.id,
+      res.name,
+      res.changes as Prisma.InputJsonValue,
+    );
     return { id: res.id };
   });
 }
@@ -54,7 +72,10 @@ export async function saveGame(id: string | null, input: unknown, baseline: unkn
 }
 
 export async function loadSteam(appId: unknown) {
-  return run(async () => { await assertAdmin(); return fetchSteamApp(z.number().int().positive().parse(appId)); });
+  return run(async () => {
+    await assertAdmin();
+    return fetchSteamApp(z.number().int().positive().parse(appId));
+  });
 }
 
 /** Siyahıdan birbaşa “Qiyməti dəyiş” */
@@ -63,7 +84,10 @@ export async function setPrice(id: string, value: string) {
     const price = zMoney.parse(value);
     const p = await db.product.findUniqueOrThrow({ where: { id: zId.parse(id) } });
     const oldPrice = p.oldPrice && p.oldPrice > price ? p.oldPrice : null;
-    await db.product.update({ where: { id }, data: { price, oldPrice, discountPercent: discountPercent(price, oldPrice) } });
+    await db.product.update({
+      where: { id },
+      data: { price, oldPrice, discountPercent: discountPercent(price, oldPrice) },
+    });
     await audit(by, "price", p.kind === "GAME" ? "game" : "product", id, p.name, { price: [p.price, price] });
     return null;
   });
@@ -72,7 +96,11 @@ export async function setPrice(id: string, value: string) {
 /** Siyahıdan birbaşa “Mövcudluq” */
 export async function setAvailability(id: string, isAvailable: boolean) {
   return admin(async (by) => {
-    const g = await db.gameDetails.update({ where: { productId: zId.parse(id) }, data: { isAvailable: z.boolean().parse(isAvailable) }, include: { product: { select: { name: true } } } });
+    const g = await db.gameDetails.update({
+      where: { productId: zId.parse(id) },
+      data: { isAvailable: z.boolean().parse(isAvailable) },
+      include: { product: { select: { name: true } } },
+    });
     await audit(by, "availability", "game", id, g.product.name, { isAvailable });
     return null;
   });
@@ -89,7 +117,10 @@ export async function bulkProducts(input: unknown) {
 
 export async function restoreProduct(id: string) {
   return admin(async (by) => {
-    const p = await db.product.update({ where: { id: zId.parse(id) }, data: { deletedAt: null, status: "DRAFT" } });
+    const p = await db.product.update({
+      where: { id: zId.parse(id) },
+      data: { deletedAt: null, status: "DRAFT" },
+    });
     await audit(by, "restore", "product", id, p.name);
     return null;
   });
@@ -98,7 +129,11 @@ export async function restoreProduct(id: string) {
 /* ── Sadə bölmələr ─────────────────────────────────────── */
 const zEntity = z.enum(["category", "brand", "coupon", "banner", "homeSection"]);
 
-async function persistEntity(entity: Entity, id: string | null, input: unknown): Promise<{ id: string; label: string }> {
+async function persistEntity(
+  entity: Entity,
+  id: string | null,
+  input: unknown,
+): Promise<{ id: string; label: string }> {
   switch (entity) {
     case "category": {
       const v = categorySchema.parse(input);
@@ -114,7 +149,11 @@ async function persistEntity(entity: Entity, id: string | null, input: unknown):
     }
     case "coupon": {
       const v = couponSchema.parse(input);
-      const data = { ...v, value: v.type === "PERCENT" ? v.value / 100 : v.value, minSubtotal: v.minSubtotal ?? 0 };
+      const data = {
+        ...v,
+        value: v.type === "PERCENT" ? v.value / 100 : v.value,
+        minSubtotal: v.minSubtotal ?? 0,
+      };
       const r = id ? await db.coupon.update({ where: { id }, data }) : await db.coupon.create({ data });
       return { id: r.id, label: r.code };
     }
@@ -145,16 +184,21 @@ async function setDeleted(entity: Entity, id: string, deletedAt: Date | null): P
   const args = { where: { id }, data: { deletedAt } };
   switch (entity) {
     case "category": {
-      if (deletedAt && (await db.product.count({ where: { categoryId: id, deletedAt: null } }))) throw new AppError("Bu kateqoriyada məhsul var. Əvvəlcə onları başqa kateqoriyaya keçirin.", 409);
+      if (deletedAt && (await db.product.count({ where: { categoryId: id, deletedAt: null } })))
+        throw new AppError("Bu kateqoriyada məhsul var. Əvvəlcə onları başqa kateqoriyaya keçirin.", 409);
       return (await db.category.update(args)).name;
     }
     case "brand": {
-      if (deletedAt && (await db.product.count({ where: { brandId: id, deletedAt: null } }))) throw new AppError("Bu brendin məhsulları var. Əvvəlcə onların brendini dəyişin.", 409);
+      if (deletedAt && (await db.product.count({ where: { brandId: id, deletedAt: null } })))
+        throw new AppError("Bu brendin məhsulları var. Əvvəlcə onların brendini dəyişin.", 409);
       return (await db.brand.update(args)).name;
     }
-    case "coupon": return (await db.coupon.update(args)).code;
-    case "banner": return (await db.banner.update(args)).title;
-    case "homeSection": throw new AppError("Bölmə silinmir, onu deaktiv edin.");
+    case "coupon":
+      return (await db.coupon.update(args)).code;
+    case "banner":
+      return (await db.banner.update(args)).title;
+    case "homeSection":
+      throw new AppError("Bölmə silinmir, onu deaktiv edin.");
   }
 }
 
@@ -183,16 +227,24 @@ export async function updateOrderStatus(id: string, status: string, note: string
 export async function updatePaymentStatus(id: string, status: string) {
   return admin(async (by) => {
     const paymentStatus = z.enum(["PENDING", "PAID", "FAILED", "REFUNDED"]).parse(status);
-    const before = await db.order.findUniqueOrThrow({ where: { id: zId.parse(id) }, select: { paymentStatus: true, number: true } });
+    const before = await db.order.findUniqueOrThrow({
+      where: { id: zId.parse(id) },
+      select: { paymentStatus: true, number: true },
+    });
     await db.order.update({ where: { id }, data: { paymentStatus } });
-    await audit(by, "payment", "order", id, before.number, { paymentStatus: [before.paymentStatus, paymentStatus] });
+    await audit(by, "payment", "order", id, before.number, {
+      paymentStatus: [before.paymentStatus, paymentStatus],
+    });
     return null;
   });
 }
 
 export async function moderateReview(id: string, status: string) {
   return admin(async (by) => {
-    const r = await db.review.update({ where: { id: zId.parse(id) }, data: { status: z.enum(["APPROVED", "REJECTED"]).parse(status) } });
+    const r = await db.review.update({
+      where: { id: zId.parse(id) },
+      data: { status: z.enum(["APPROVED", "REJECTED"]).parse(status) },
+    });
     await refreshRating(r.productId);
     await audit(by, "moderate", "review", id, `${r.rating} ulduz, ${status}`);
     return null;
@@ -211,8 +263,13 @@ export async function saveSettings(input: unknown) {
   return admin(async (by) => {
     const data = settingsFormSchema.parse(input);
     const codes = data.deliveryMethods.map((m) => m.code);
-    if (new Set(codes).size !== codes.length) throw new AppError("Çatdırılma üsullarının kodları təkrarlanır.");
-    await db.siteSetting.upsert({ where: { key: SETTINGS_KEY }, create: { key: SETTINGS_KEY, data }, update: { data } });
+    if (new Set(codes).size !== codes.length)
+      throw new AppError("Çatdırılma üsullarının kodları təkrarlanır.");
+    await db.siteSetting.upsert({
+      where: { key: SETTINGS_KEY },
+      create: { key: SETTINGS_KEY, data },
+      update: { data },
+    });
     await audit(by, "update", "settings", null, "Sayt parametrləri");
     return null;
   });

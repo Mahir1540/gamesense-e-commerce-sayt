@@ -5,5 +5,9 @@ import { CartView } from "@/components/store/cart-view";
 export const metadata: Metadata = { title: "Səbət", robots: { index: false } };
 
 export default function Page() {
-  return <PageShell title="Səbət"><CartView /></PageShell>;
+  return (
+    <PageShell title="Səbət">
+      <CartView />
+    </PageShell>
+  );
 }

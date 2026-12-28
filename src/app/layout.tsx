@@ -6,7 +6,8 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl()),
   title: { default: "GameSense: gaming maus, klaviatura və qulaqlıqlar", template: "%s | GameSense" },
-  description: "Gaming maus, klaviatura, qulaqlıq, mousepad və hazır setlər. Razer, Logitech, Aula, HyperX, Attack Shark. Bakı daxilində və regionlara çatdırılma.",
+  description:
+    "Gaming maus, klaviatura, qulaqlıq, mousepad və hazır setlər. Razer, Logitech, Aula, HyperX, Attack Shark. Bakı daxilində və regionlara çatdırılma.",
   openGraph: { siteName: "GameSense", locale: "az_AZ", type: "website" },
   twitter: { card: "summary_large_image" },
 };

@@ -6,7 +6,15 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 const AZ_MAP: Record<string, string> = {
-  ə: "e", ı: "i", ö: "o", ü: "u", ş: "s", ç: "c", ğ: "g", "’": "", "'": "",
+  ə: "e",
+  ı: "i",
+  ö: "o",
+  ü: "u",
+  ş: "s",
+  ç: "c",
+  ğ: "g",
+  "’": "",
+  "'": "",
 };
 
 export function slugify(input: string): string {
@@ -21,8 +29,18 @@ export function slugify(input: string): string {
 }
 
 const MONTHS = [
-  "yanvar", "fevral", "mart", "aprel", "may", "iyun",
-  "iyul", "avqust", "sentyabr", "oktyabr", "noyabr", "dekabr",
+  "yanvar",
+  "fevral",
+  "mart",
+  "aprel",
+  "may",
+  "iyun",
+  "iyul",
+  "avqust",
+  "sentyabr",
+  "oktyabr",
+  "noyabr",
+  "dekabr",
 ];
 
 // Vaxt zonası və ICU-dan asılı olmayan tarix: server və brauzerdə eyni nəticə verir (Bakı, UTC+4).

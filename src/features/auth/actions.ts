@@ -30,7 +30,10 @@ async function checkCredentials(input: unknown, admin: boolean) {
 }
 
 export async function login(input: unknown, next?: string) {
-  const res = await run(async () => { await createSession((await checkCredentials(input, false)).id, false); return null; });
+  const res = await run(async () => {
+    await createSession((await checkCredentials(input, false)).id, false);
+    return null;
+  });
   if (res.ok) redirect(isInternalPath(next) ? next : "/hesab");
   return res;
 }
@@ -50,7 +53,8 @@ export async function register(input: unknown, next?: string) {
   const res = await run(async () => {
     const { name, email, password } = registerSchema.parse(input);
     await rateLimit(`register:${await clientIp()}`, 10, 3600);
-    if (await db.user.findUnique({ where: { email }, select: { id: true } })) throw new AppError("Bu email ilə hesab artıq var. Daxil olun və ya şifrəni yeniləyin.", 409);
+    if (await db.user.findUnique({ where: { email }, select: { id: true } }))
+      throw new AppError("Bu email ilə hesab artıq var. Daxil olun və ya şifrəni yeniləyin.", 409);
     const user = await db.user.create({ data: { name, email, passwordHash: await hashPassword(password) } });
     await createSession(user.id, false);
     return null;
@@ -78,7 +82,9 @@ export async function forgotPassword(input: unknown) {
     if (user) {
       const token = newToken();
       await db.passwordResetToken.deleteMany({ where: { userId: user.id } });
-      await db.passwordResetToken.create({ data: { userId: user.id, tokenHash: hashToken(token), expiresAt: new Date(Date.now() + 3600_000) } });
+      await db.passwordResetToken.create({
+        data: { userId: user.id, tokenHash: hashToken(token), expiresAt: new Date(Date.now() + 3600_000) },
+      });
       await sendResetEmail(email, token);
     }
     return null; // Emailin mövcud olub-olmadığı açıqlanmır.
@@ -91,8 +97,12 @@ export async function resetPassword(input: unknown) {
     await rateLimit(`reset:${await clientIp()}`, 10, 3600);
     const passwordHash = await hashPassword(password);
     await db.$transaction(async (tx) => {
-      const row = await tx.passwordResetToken.findUnique({ where: { tokenHash: hashToken(token) }, include: { user: true } });
-      if (!row || row.expiresAt < new Date()) throw new AppError("Linkin müddəti bitib. Yenisini istəyin.", 410);
+      const row = await tx.passwordResetToken.findUnique({
+        where: { tokenHash: hashToken(token) },
+        include: { user: true },
+      });
+      if (!row || row.expiresAt < new Date())
+        throw new AppError("Linkin müddəti bitib. Yenisini istəyin.", 410);
       if (row.user.role === "ADMIN") throw new AppError("Admin şifrəsi yalnız serverdən yenilənir.", 403);
       await tx.passwordResetToken.delete({ where: { id: row.id } });
       await tx.user.update({ where: { id: row.userId }, data: { passwordHash } });

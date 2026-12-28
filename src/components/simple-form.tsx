@@ -27,25 +27,56 @@ interface Props<T extends FieldValues> {
 }
 
 /** Giriş, qeydiyyat və hesab formaları üçün ortaq forma: RHF + Zod + server action. */
-export function SimpleForm<T extends FieldValues>({ fields, defaults, resolver, submit, action, success, onSuccess, reset, children }: Props<T>) {
+export function SimpleForm<T extends FieldValues>({
+  fields,
+  defaults,
+  resolver,
+  submit,
+  action,
+  success,
+  onSuccess,
+  reset,
+  children,
+}: Props<T>) {
   const [error, setError] = useState<string | null>(null);
   const form = useForm<T, unknown, unknown>({ defaultValues: defaults, resolver });
   const { errors, isSubmitting } = form.formState;
   return (
-    <form noValidate className="grid gap-4" onSubmit={form.handleSubmit(async () => {
-      setError(null);
-      const res = await action(form.getValues());
-      if (!res) return; // yönləndirmə
-      if (!res.ok) return setError(res.error);
-      if (success) toast.success(success);
-      if (reset) form.reset();
-      onSuccess?.();
-    })}>
-      {fields.map((f) => f.type === "checkbox"
-        ? <Checkbox key={f.name} label={f.label} {...form.register(f.name)} />
-        : <Field key={f.name} label={f.label} hint={f.hint} error={errors[f.name]?.message as string | undefined}><Input type={f.type ?? "text"} autoComplete={f.autoComplete} {...form.register(f.name)} /></Field>)}
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      <Button type="submit" loading={isSubmitting}>{submit}</Button>
+    <form
+      noValidate
+      className="grid gap-4"
+      onSubmit={form.handleSubmit(async () => {
+        setError(null);
+        const res = await action(form.getValues());
+        if (!res) return; // yönləndirmə
+        if (!res.ok) return setError(res.error);
+        if (success) toast.success(success);
+        if (reset) form.reset();
+        onSuccess?.();
+      })}
+    >
+      {fields.map((f) =>
+        f.type === "checkbox" ? (
+          <Checkbox key={f.name} label={f.label} {...form.register(f.name)} />
+        ) : (
+          <Field
+            key={f.name}
+            label={f.label}
+            hint={f.hint}
+            error={errors[f.name]?.message as string | undefined}
+          >
+            <Input type={f.type ?? "text"} autoComplete={f.autoComplete} {...form.register(f.name)} />
+          </Field>
+        ),
+      )}
+      {error && (
+        <p role="alert" className="text-destructive text-sm">
+          {error}
+        </p>
+      )}
+      <Button type="submit" loading={isSubmitting}>
+        {submit}
+      </Button>
       {children}
     </form>
   );

@@ -7,7 +7,11 @@ import type { ActionResult } from "@/lib/result";
 import { AppError } from "./errors";
 
 /** İstənilən xətanı təhlükəsiz istifadəçi mesajına çevirir; detallar yalnız server loquna düşür. */
-export function toFailure(error: unknown): { error: string; status: number; fieldErrors?: Record<string, string> } {
+export function toFailure(error: unknown): {
+  error: string;
+  status: number;
+  fieldErrors?: Record<string, string>;
+} {
   if (error instanceof AppError) return { error: error.message, status: error.status };
   if (error instanceof z.ZodError) {
     const fieldErrors: Record<string, string> = {};
@@ -15,7 +19,8 @@ export function toFailure(error: unknown): { error: string; status: number; fiel
     return { error: error.issues[0]?.message ?? "Məlumatları yoxlayın", status: 422, fieldErrors };
   }
   if (error instanceof Prisma.PrismaClientKnownRequestError) {
-    if (error.code === "P2002") return { error: "Bu dəyər (SKU, slug, kod və ya email) artıq istifadə olunur.", status: 409 };
+    if (error.code === "P2002")
+      return { error: "Bu dəyər (SKU, slug, kod və ya email) artıq istifadə olunur.", status: 409 };
     if (error.code === "P2025") return { error: "Yazı tapılmadı. Səhifəni yeniləyin.", status: 404 };
     if (error.code === "P2003") return { error: "Seçilmiş əlaqəli yazı mövcud deyil.", status: 409 };
   }

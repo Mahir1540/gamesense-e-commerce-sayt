@@ -7,9 +7,17 @@ import { getUser } from "@/server/auth";
 
 export const metadata: Metadata = { title: "Hesaba giriş", robots: { index: false } };
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ next?: string | string[] }> }) {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string | string[] }>;
+}) {
   const { next } = await searchParams;
   const target = isInternalPath(next) ? next : undefined;
   if (await getUser()) redirect(target ?? "/hesab");
-  return <AuthCard title="Hesaba giriş"><LoginForm next={target} /></AuthCard>;
+  return (
+    <AuthCard title="Hesaba giriş">
+      <LoginForm next={target} />
+    </AuthCard>
+  );
 }

@@ -6,7 +6,10 @@ import { db } from "@/server/db";
 export default async function Page({ params }: { params: Promise<{ number: string }> }) {
   const { number } = await params;
   const user = await requireUser(`/hesab/sifarisler/${number}`);
-  const order = await db.order.findFirst({ where: { number, userId: user.id }, select: { accessToken: true } });
+  const order = await db.order.findFirst({
+    where: { number, userId: user.id },
+    select: { accessToken: true },
+  });
   if (!order) notFound();
   redirect(`/sifaris/tesdiq/${number}?t=${order.accessToken}`);
 }

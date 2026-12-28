@@ -12,8 +12,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
   await requireAdminPage();
   return (
     <>
-      <PageHead title="Steam oyunları" text="Oyun yalnız lisenziya növü və satış hüququnun istinadı yazılanda, “Mövcudluq” açıq və stok 0-dan çox olanda satılır.">
-        <Button asChild><Link href="/admin/oyunlar/yeni"><Plus aria-hidden /> Yeni oyun</Link></Button>
+      <PageHead
+        title="Steam oyunları"
+        text="Oyun yalnız lisenziya növü və satış hüququnun istinadı yazılanda, “Mövcudluq” açıq və stok 0-dan çox olanda satılır."
+      >
+        <Button asChild>
+          <Link href="/admin/oyunlar/yeni">
+            <Plus aria-hidden /> Yeni oyun
+          </Link>
+        </Button>
       </PageHead>
       <ProductListPage kind="GAME" search={await searchParams} />
     </>

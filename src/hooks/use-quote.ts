@@ -11,7 +11,12 @@ export function useQuote(deliveryCode?: string) {
   const coupon = useCart((s) => s.coupon);
   const query = useQuery({
     queryKey: ["quote", lines, coupon, deliveryCode ?? ""],
-    queryFn: ({ signal }) => api<Quote>("/api/cart/quote", { method: "POST", signal, body: { lines, couponCode: coupon || undefined, deliveryCode } }),
+    queryFn: ({ signal }) =>
+      api<Quote>("/api/cart/quote", {
+        method: "POST",
+        signal,
+        body: { lines, couponCode: coupon || undefined, deliveryCode },
+      }),
     enabled: hydrated && lines.length > 0,
     placeholderData: keepPreviousData,
     staleTime: 0,

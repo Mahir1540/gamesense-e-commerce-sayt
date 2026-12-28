@@ -7,7 +7,11 @@ import { useHydrated } from "@/hooks/use-hydrated";
 
 const KEY = "gs-cookie-ok";
 function accepted() {
-  try { return localStorage.getItem(KEY) === "1"; } catch { return true; }
+  try {
+    return localStorage.getItem(KEY) === "1";
+  } catch {
+    return true;
+  }
 }
 
 export function CookieNotice() {
@@ -15,9 +19,29 @@ export function CookieNotice() {
   const [closed, setClosed] = useState(false);
   if (!hydrated || closed || accepted()) return null;
   return (
-    <section aria-label="Cookie bildirişi" className="fixed inset-x-3 bottom-17 z-40 flex items-center gap-4 rounded-lg border bg-card p-4 shadow-2xl sm:right-auto sm:max-w-md lg:bottom-6 lg:left-6">
-      <p className="text-sm">Yalnız sayt işləsin deyə zəruri cookie istifadə edirik. İzləmə yoxdur. <Link href="/melumat/mexfilik-siyaseti" className="text-accent underline">Ətraflı</Link></p>
-      <Button size="sm" onClick={() => { try { localStorage.setItem(KEY, "1"); } catch { /* gizli rejim */ } setClosed(true); }}>Razıyam</Button>
+    <section
+      aria-label="Cookie bildirişi"
+      className="bg-card fixed inset-x-3 bottom-17 z-40 flex items-center gap-4 rounded-lg border p-4 shadow-2xl sm:right-auto sm:max-w-md lg:bottom-6 lg:left-6"
+    >
+      <p className="text-sm">
+        Yalnız sayt işləsin deyə zəruri cookie istifadə edirik. İzləmə yoxdur.{" "}
+        <Link href="/melumat/mexfilik-siyaseti" className="text-accent underline">
+          Ətraflı
+        </Link>
+      </p>
+      <Button
+        size="sm"
+        onClick={() => {
+          try {
+            localStorage.setItem(KEY, "1");
+          } catch {
+            /* gizli rejim */
+          }
+          setClosed(true);
+        }}
+      >
+        Razıyam
+      </Button>
     </section>
   );
 }

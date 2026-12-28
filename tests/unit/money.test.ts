@@ -11,7 +11,9 @@ describe("money", () => {
     expect(parseMoney("1 299,90 ₼")).toBe(129990);
     expect(parseMoney("19.99")).toBe(1999);
   });
-  it.each(["", "-5", "abc", "1.999", "1e5"])("yanlış dəyəri rədd edir: %s", (v) => expect(parseMoney(v)).toBeNull());
+  it.each(["", "-5", "abc", "1.999", "1e5"])("yanlış dəyəri rədd edir: %s", (v) =>
+    expect(parseMoney(v)).toBeNull(),
+  );
   it("forma dəyəri itkisiz geri oxunur", () => expect(parseMoney(moneyInput(123456))).toBe(123456));
   it("endirim faizini hesablayır", () => {
     expect(discountPercent(8000, 10000)).toBe(20);

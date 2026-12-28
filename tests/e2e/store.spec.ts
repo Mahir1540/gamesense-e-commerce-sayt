@@ -3,10 +3,21 @@ import { addToCart, fillCheckout } from "./helpers";
 
 test("ana səhifə bölmələri və axtarış", async ({ page }) => {
   const errors: string[] = [];
-  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  page.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text());
+  });
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: "Gaming setup-ını yenilə" })).toBeVisible();
-  for (const name of ["Nə axtarırsan?", "Həftənin məhsulları", "Kampaniyalar", "Ən çox satılanlar", "Yeni gələnlər", "Gaming setup paketləri", "Steam oyunları", "Seçim edə bilmirsən?"]) {
+  for (const name of [
+    "Nə axtarırsan?",
+    "Həftənin məhsulları",
+    "Kampaniyalar",
+    "Ən çox satılanlar",
+    "Yeni gələnlər",
+    "Gaming setup paketləri",
+    "Steam oyunları",
+    "Seçim edə bilmirsən?",
+  ]) {
     await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
   }
   await page.getByRole("searchbox", { name: "Məhsul axtar" }).fill("deathadder");
@@ -44,9 +55,24 @@ test("kataloq oyunu sifariş edilə bilmir, API də rədd edir", async ({ page }
   await page.goto("/steam-oyunlari/elden-ring");
   await expect(page.getByText("kataloq rejimindədir")).toBeVisible();
   await expect(page.getByRole("button", { name: /Səbətə/ })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Rəsmi Steam səhifəsi" })).toHaveAttribute("href", "https://store.steampowered.com/app/1245620/");
-  const id = await page.evaluate(async () => ((await (await fetch("/api/search?q=elden")).json()) as { items: { id: string }[] }).items[0]!.id);
-  const quote = await page.evaluate(async (productId) => (await fetch("/api/cart/quote", { method: "POST", body: JSON.stringify({ lines: [{ productId, variantId: null, quantity: 1 }] }) })).json(), id) as { lines: { problem: string }[]; totals: { total: number } };
+  await expect(page.getByRole("link", { name: "Rəsmi Steam səhifəsi" })).toHaveAttribute(
+    "href",
+    "https://store.steampowered.com/app/1245620/",
+  );
+  const id = await page.evaluate(
+    async () =>
+      ((await (await fetch("/api/search?q=elden")).json()) as { items: { id: string }[] }).items[0]!.id,
+  );
+  const quote = (await page.evaluate(
+    async (productId) =>
+      (
+        await fetch("/api/cart/quote", {
+          method: "POST",
+          body: JSON.stringify({ lines: [{ productId, variantId: null, quantity: 1 }] }),
+        })
+      ).json(),
+    id,
+  )) as { lines: { problem: string }[]; totals: { total: number } };
   expect(quote.lines[0]!.problem).toContain("kataloqdadır");
   expect(quote.totals.total).toBe(0);
 });
@@ -85,24 +111,32 @@ test("WhatsApp sifarişi", async ({ page }) => {
   await page.goto("/sifaris");
   await fillCheckout(page, "WhatsApp Müştəri");
   await page.getByRole("button", { name: "WhatsApp ilə sifariş et" }).click();
-  await expect(page.getByRole("link", { name: "WhatsApp-da göndər" })).toHaveAttribute("href", /^https:\/\/wa\.me\/994000000000\?text=.*GS-/);
+  await expect(page.getByRole("link", { name: "WhatsApp-da göndər" })).toHaveAttribute(
+    "href",
+    /^https:\/\/wa\.me\/994000000000\?text=.*GS-/,
+  );
 });
 
 test("eyni anda gələn sifarişlər son məhsulu iki dəfə satmır", async ({ browser }) => {
   // Simsiz Setup: stok 2. Üç müştəri eyni anda birini alır.
-  const pages = await Promise.all([1, 2, 3].map(async (n) => {
-    const page = await (await browser.newContext()).newPage();
-    await addToCart(page, "simsiz-setup-logitech-g-pro-x");
-    await page.goto("/sifaris");
-    await fillCheckout(page, `Paralel ${n}`);
-    return page;
-  }));
+  const pages = await Promise.all(
+    [1, 2, 3].map(async (n) => {
+      const page = await (await browser.newContext()).newPage();
+      await addToCart(page, "simsiz-setup-logitech-g-pro-x");
+      await page.goto("/sifaris");
+      await fillCheckout(page, `Paralel ${n}`);
+      return page;
+    }),
+  );
   await Promise.all(pages.map((p) => p.getByRole("button", { name: "Sifarişi təsdiqlə" }).click()));
-  const outcomes = await Promise.all(pages.map(async (p) => {
-    const ok = p.getByTestId("order-number"), bad = p.getByRole("alert").filter({ hasText: /stok/i }).first();
-    await expect(ok.or(bad).first()).toBeVisible();
-    return ok.isVisible();
-  }));
+  const outcomes = await Promise.all(
+    pages.map(async (p) => {
+      const ok = p.getByTestId("order-number"),
+        bad = p.getByRole("alert").filter({ hasText: /stok/i }).first();
+      await expect(ok.or(bad).first()).toBeVisible();
+      return ok.isVisible();
+    }),
+  );
   expect(outcomes.filter(Boolean)).toHaveLength(2);
   await Promise.all(pages.map((p) => p.context().close()));
 });
@@ -118,7 +152,18 @@ test("qeydiyyat, seçilmişlərin birləşməsi, ünvan və sifariş tarixçəsi
   await page.getByLabel("Şifrə").fill("Gamer2026");
   await page.getByRole("button", { name: "Hesab yarat" }).click();
   await expect(page.getByRole("heading", { name: "Salam, Aysel" })).toBeVisible();
-  await expect.poll(async () => page.evaluate(async () => ((await (await fetch("/api/wishlist", { method: "POST", body: '{"ids":[]}' })).json()) as { ids: string[] }).ids.length)).toBe(1);
+  await expect
+    .poll(async () =>
+      page.evaluate(
+        async () =>
+          (
+            (await (await fetch("/api/wishlist", { method: "POST", body: '{"ids":[]}' })).json()) as {
+              ids: string[];
+            }
+          ).ids.length,
+      ),
+    )
+    .toBe(1);
   await page.goto("/hesab/unvanlar");
   await page.getByLabel("Ad (məs. Ev, İş)").fill("Ev");
   await page.getByLabel("Şəhər və ya rayon").fill("Bakı");
@@ -140,9 +185,22 @@ test("təhlükəsizlik başlıqları, 404 və CSRF", async ({ request }) => {
   expect(home.headers()["content-security-policy"]).toMatch(/script-src 'self' 'nonce-/);
   expect(home.headers()["x-frame-options"]).toBe("DENY");
   expect((await request.get("/mehsul/yoxdur")).status()).toBe(404);
-  expect((await request.post("/api/cart/quote", { data: { lines: [] }, headers: { origin: "https://evil.example" } })).status()).toBe(403);
-  expect((await request.post("/api/wishlist", { data: { ids: [] }, headers: { origin: "http://localhost:3100" } })).status()).toBe(401);
-  expect((await request.post("/api/payments/epoint/webhook", { form: { data: "x", signature: "y" } })).status()).toBe(404);
+  expect(
+    (
+      await request.post("/api/cart/quote", {
+        data: { lines: [] },
+        headers: { origin: "https://evil.example" },
+      })
+    ).status(),
+  ).toBe(403);
+  expect(
+    (
+      await request.post("/api/wishlist", { data: { ids: [] }, headers: { origin: "http://localhost:3100" } })
+    ).status(),
+  ).toBe(401);
+  expect(
+    (await request.post("/api/payments/epoint/webhook", { form: { data: "x", signature: "y" } })).status(),
+  ).toBe(404);
   expect(await (await request.get("/sitemap.xml")).text()).toContain("/mehsul/aula-f75");
   expect(await (await request.get("/robots.txt")).text()).toContain("Disallow: /admin");
 });

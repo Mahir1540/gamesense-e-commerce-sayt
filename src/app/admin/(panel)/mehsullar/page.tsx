@@ -13,9 +13,21 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
   return (
     <>
       <PageHead title="Məhsullar" text="Toplu dəyişiklik üçün sətirləri seçin.">
-        <Button asChild variant="outline"><a href="/api/admin/products/export" download><Download aria-hidden /> CSV yüklə</a></Button>
-        <Button asChild variant="outline"><Link href="/admin/mehsullar/import"><Upload aria-hidden /> CSV import</Link></Button>
-        <Button asChild><Link href="/admin/mehsullar/yeni"><Plus aria-hidden /> Yeni məhsul</Link></Button>
+        <Button asChild variant="outline">
+          <a href="/api/admin/products/export" download>
+            <Download aria-hidden /> CSV yüklə
+          </a>
+        </Button>
+        <Button asChild variant="outline">
+          <Link href="/admin/mehsullar/import">
+            <Upload aria-hidden /> CSV import
+          </Link>
+        </Button>
+        <Button asChild>
+          <Link href="/admin/mehsullar/yeni">
+            <Plus aria-hidden /> Yeni məhsul
+          </Link>
+        </Button>
       </PageHead>
       <ProductListPage kind="ACCESSORY" search={await searchParams} />
     </>

@@ -9,7 +9,9 @@ export function formatMoney(qepik: number): string {
 
 /** "1 299,90" / "1299.9" / 1299.9 → 129990. Yanlış dəyərdə null. */
 export function parseMoney(input: string | number): number | null {
-  const text = String(input).replace(/[\s\u00a0₼]/g, "").replace(",", ".");
+  const text = String(input)
+    .replace(/[\s\u00a0₼]/g, "")
+    .replace(",", ".");
   if (!/^\d{1,7}(\.\d{1,2})?$/.test(text)) return null;
   return Math.round(Number(text) * 100);
 }

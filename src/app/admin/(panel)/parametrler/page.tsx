@@ -13,7 +13,16 @@ export default async function Page() {
   return (
     <>
       <PageHead title="Sayt parametrləri" />
-      <SettingsForm defaults={{ ...s, deliveryMethods: s.deliveryMethods.map((m) => ({ ...m, price: moneyInput(m.price), freeFrom: moneyInput(m.freeFrom) })) }} />
+      <SettingsForm
+        defaults={{
+          ...s,
+          deliveryMethods: s.deliveryMethods.map((m) => ({
+            ...m,
+            price: moneyInput(m.price),
+            freeFrom: moneyInput(m.freeFrom),
+          })),
+        }}
+      />
     </>
   );
 }

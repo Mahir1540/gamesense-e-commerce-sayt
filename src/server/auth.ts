@@ -58,7 +58,8 @@ async function load(name: string, isAdmin: boolean) {
       user: { select: { id: true, email: true, name: true, phone: true, role: true, deletedAt: true } },
     },
   });
-  if (!session || session.isAdmin !== isAdmin || session.expiresAt < new Date() || session.user.deletedAt) return null;
+  if (!session || session.isAdmin !== isAdmin || session.expiresAt < new Date() || session.user.deletedAt)
+    return null;
   if (isAdmin && session.user.role !== "ADMIN") return null;
   return session.user;
 }

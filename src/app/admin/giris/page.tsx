@@ -12,7 +12,9 @@ export default async function Page() {
     <main className="mx-auto grid min-h-dvh w-full max-w-sm content-center gap-6 px-4 py-10">
       <Logo />
       <h1 className="display text-2xl">Admin panelə giriş</h1>
-      <div className="rounded-xl border bg-card p-6"><AdminLoginForm /></div>
+      <div className="bg-card rounded-xl border p-6">
+        <AdminLoginForm />
+      </div>
     </main>
   );
 }

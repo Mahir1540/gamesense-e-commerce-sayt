@@ -19,13 +19,23 @@ const schema = z.object({
 });
 
 const strip = (html: string) =>
-  html.replace(/<br\s*\/?>.*$/i, "").replace(/<[^>]+>/g, "").replace(/\*/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim();
+  html
+    .replace(/<br\s*\/?>.*$/i, "")
+    .replace(/<[^>]+>/g, "")
+    .replace(/\*/g, "")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .trim();
 
 /** Rəsmi Steam mağaza API-sindən oyun məlumatı. Yalnız admin sorğusu ilə çağırılır, qiymət və lisenziyaya toxunmur. */
 export async function fetchSteamApp(appId: number) {
   let json: Record<string, unknown>;
   try {
-    const res = await fetch(`https://store.steampowered.com/api/appdetails?appids=${appId}&l=english&cc=az`, { signal: AbortSignal.timeout(10_000), cache: "no-store" });
+    const res = await fetch(`https://store.steampowered.com/api/appdetails?appids=${appId}&l=english&cc=az`, {
+      signal: AbortSignal.timeout(10_000),
+      cache: "no-store",
+    });
     if (!res.ok) throw new Error(String(res.status));
     json = (await res.json()) as Record<string, unknown>;
   } catch (error) {
@@ -43,8 +53,16 @@ export async function fetchSteamApp(appId: number) {
     developer: d.developers.join(", ").slice(0, 120),
     publisher: d.publishers.join(", ").slice(0, 120),
     genres: d.genres.map((g) => g.description).filter((g) => known.has(g)),
-    platforms: [d.platforms.windows && "Windows", d.platforms.mac && "macOS", d.platforms.linux && "Linux"].filter((p): p is string => Boolean(p)),
-    languages: strip(d.supported_languages).split(",").map((s) => s.trim().slice(0, 40)).filter(Boolean).slice(0, 40),
+    platforms: [
+      d.platforms.windows && "Windows",
+      d.platforms.mac && "macOS",
+      d.platforms.linux && "Linux",
+    ].filter((p): p is string => Boolean(p)),
+    languages: strip(d.supported_languages)
+      .split(",")
+      .map((s) => s.trim().slice(0, 40))
+      .filter(Boolean)
+      .slice(0, 40),
     releaseDate: date && !Number.isNaN(date.getTime()) ? date.toISOString().slice(0, 10) : "",
     steamUrl: `https://store.steampowered.com/app/${appId}/`,
     imageUrl: d.header_image,

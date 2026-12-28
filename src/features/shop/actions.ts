@@ -35,7 +35,8 @@ export async function retryPayment(number: string, token: string) {
   return run(async () => {
     await rateLimit(`pay:${await clientIp()}`, 10, 3600);
     const order = await db.order.findFirst({ where: { number: String(number), accessToken: String(token) } });
-    if (!order || order.paymentStatus === "PAID" || order.status === "CANCELLED") throw new AppError("Bu sifariş üçün ödəniş mümkün deyil.", 409);
+    if (!order || order.paymentStatus === "PAID" || order.status === "CANCELLED")
+      throw new AppError("Bu sifariş üçün ödəniş mümkün deyil.", 409);
     const url = await startPayment(order);
     if (!url) throw new AppError("Ödəniş səhifəsi açılmadı. Bir az sonra yenidən cəhd edin.", 502);
     return { url };
@@ -48,9 +49,17 @@ export async function trackOrder(input: unknown) {
     await rateLimit(`track:${await clientIp()}`, 10, 600);
     const order = await db.order.findFirst({
       where: { number, phone },
-      select: { number: true, status: true, total: true, createdAt: true, deliveryName: true, history: { orderBy: { createdAt: "asc" }, select: { status: true, createdAt: true } } },
+      select: {
+        number: true,
+        status: true,
+        total: true,
+        createdAt: true,
+        deliveryName: true,
+        history: { orderBy: { createdAt: "asc" }, select: { status: true, createdAt: true } },
+      },
     });
-    if (!order) throw new AppError("Sifariş tapılmadı. Nömrəni və sifarişdə yazdığınız telefonu yoxlayın.", 404);
+    if (!order)
+      throw new AppError("Sifariş tapılmadı. Nömrəni və sifarişdə yazdığınız telefonu yoxlayın.", 404);
     return order;
   });
 }
@@ -60,8 +69,15 @@ export async function submitReview(input: unknown) {
     const user = await assertUser();
     const { productId, rating, body } = reviewSchema.parse(input);
     await rateLimit(`review:${user.id}`, 10, 86_400);
-    const bought = await db.orderItem.findFirst({ where: { productId, order: { userId: user.id, status: "DELIVERED" } }, select: { id: true } });
-    if (!bought) throw new AppError("Rəyi yalnız bu məhsulu hesabı ilə alan və təhvil götürən müştərilər yaza bilər.", 403);
+    const bought = await db.orderItem.findFirst({
+      where: { productId, order: { userId: user.id, status: "DELIVERED" } },
+      select: { id: true },
+    });
+    if (!bought)
+      throw new AppError(
+        "Rəyi yalnız bu məhsulu hesabı ilə alan və təhvil götürən müştərilər yaza bilər.",
+        403,
+      );
     await db.review.upsert({
       where: { productId_userId: { productId, userId: user.id } },
       create: { productId, userId: user.id, rating, body },

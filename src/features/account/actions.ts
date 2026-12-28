@@ -25,7 +25,8 @@ export async function changePassword(input: unknown) {
     if (user.role === "ADMIN") throw new AppError("Admin şifrəsi yalnız serverdən yenilənir.", 403);
     await rateLimit(`password:${user.id}`, 5, 900);
     const row = await db.user.findUniqueOrThrow({ where: { id: user.id }, select: { passwordHash: true } });
-    if (!(await verifyPassword(current, row.passwordHash))) throw new AppError("Hazırkı şifrə yanlışdır.", 403);
+    if (!(await verifyPassword(current, row.passwordHash)))
+      throw new AppError("Hazırkı şifrə yanlışdır.", 403);
     await db.user.update({ where: { id: user.id }, data: { passwordHash: await hashPassword(next) } });
     await db.session.deleteMany({ where: { userId: user.id } }); // Digər cihazlardan çıxış
     await createSession(user.id, false);
@@ -41,7 +42,9 @@ export async function saveAddress(input: unknown) {
     if (count >= 10) throw new AppError("Ən çox 10 ünvan saxlamaq olar.");
     const isDefault = data.isDefault || count === 0;
     await db.$transaction([
-      ...(isDefault ? [db.address.updateMany({ where: { userId: user.id }, data: { isDefault: false } })] : []),
+      ...(isDefault
+        ? [db.address.updateMany({ where: { userId: user.id }, data: { isDefault: false } })]
+        : []),
       db.address.create({ data: { ...data, isDefault, userId: user.id } }),
     ]);
     revalidatePath("/hesab/unvanlar");
@@ -52,7 +55,8 @@ export async function saveAddress(input: unknown) {
 export async function makeDefaultAddress(id: string) {
   return run(async () => {
     const user = await assertUser();
-    if (!(await db.address.count({ where: { id, userId: user.id } }))) throw new AppError("Ünvan tapılmadı.", 404);
+    if (!(await db.address.count({ where: { id, userId: user.id } })))
+      throw new AppError("Ünvan tapılmadı.", 404);
     await db.$transaction([
       db.address.updateMany({ where: { userId: user.id }, data: { isDefault: false } }),
       db.address.updateMany({ where: { id, userId: user.id }, data: { isDefault: true } }),

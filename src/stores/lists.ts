@@ -56,7 +56,10 @@ export const useLists = create<ListsState>()(
         }
         // Qonaq siyahısı ilk girişdə hesaba birləşdirilir.
         const merge = owner === null ? wishlist : [];
-        const { ids } = await api<{ ids: string[] }>("/api/wishlist", { method: "POST", body: { ids: merge } });
+        const { ids } = await api<{ ids: string[] }>("/api/wishlist", {
+          method: "POST",
+          body: { ids: merge },
+        });
         set({ owner: userId, wishlist: ids });
       },
     }),

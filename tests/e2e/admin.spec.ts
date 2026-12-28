@@ -5,7 +5,9 @@ test("admin sahəsi girişsiz və müştəri hesabı ilə bağlıdır", async ({
   await page.goto("/admin/mehsullar");
   await expect(page).toHaveURL(/\/admin\/giris/);
   expect((await request.get("/api/admin/products/export")).status()).toBe(401);
-  expect((await request.get("/api/admin/products/export", { headers: { cookie: "gs_admin=saxta" } })).status()).toBe(401);
+  expect(
+    (await request.get("/api/admin/products/export", { headers: { cookie: "gs_admin=saxta" } })).status(),
+  ).toBe(401);
   await page.goto("/qeydiyyat");
   await page.getByLabel("Ad və soyad").fill("Sadə Müştəri");
   await page.getByLabel("Email", { exact: true }).first().fill("sade@example.com");
@@ -30,7 +32,11 @@ test("məhsul: yaratma, şəkil yükləmə, saytda görünmə, silmə və bərpa
   await page.getByLabel("Köhnə qiymət, ₼").fill("100");
   await expect(page.getByText("Endirim: 20%")).toBeVisible();
   await page.getByLabel("Stok sayı").fill("7");
-  await page.locator('input[type="file"]').setInputFiles({ name: "saxta.png", mimeType: "image/png", buffer: Buffer.from("<script>alert(1)</script>") });
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "saxta.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("<script>alert(1)</script>"),
+  });
   await expect(page.getByText(/Yalnız JPG, PNG, WebP/)).toBeVisible();
   await page.locator('input[type="file"]').setInputFiles("src/app/apple-icon.png");
   await expect(page.getByText("Əsas şəkil")).toBeVisible();
@@ -39,7 +45,12 @@ test("məhsul: yaratma, şəkil yükləmə, saytda görünmə, silmə və bərpa
   await page.goto("/mehsul/test-maus-simsek");
   await expect(page.getByRole("heading", { level: 1, name: "Test Maus Şimşək" })).toBeVisible();
   await expect(page.locator("main img").first()).toHaveJSProperty("complete", true);
-  expect(await page.locator("main img").first().evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+  expect(
+    await page
+      .locator("main img")
+      .first()
+      .evaluate((i: HTMLImageElement) => i.naturalWidth),
+  ).toBeGreaterThan(0);
 
   await page.goto("/admin/mehsullar?q=TEST-1");
   await page.getByRole("button", { name: "Test Maus Şimşək: sil" }).click();
@@ -62,13 +73,17 @@ test("toplu qiymət və stok, CSV export/import", async ({ page }) => {
   await page.getByLabel("Toplu əməliyyat").selectOption("stock_add");
   await page.getByLabel("Dəyər").fill("4");
   await page.getByRole("button", { name: "Tətbiq et" }).click();
-  await expect(page.getByRole("row", { name: /Bloody G575/ }).getByRole("cell", { name: "4", exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("row", { name: /Bloody G575/ }).getByRole("cell", { name: "4", exact: true }),
+  ).toBeVisible();
 
   const csv = await (await page.request.get("/api/admin/products/export")).text();
   expect(csv).toContain("BL-V8MMAX");
   await page.goto("/admin/mehsullar/import");
   const upload = async (content: string) => {
-    await page.getByLabel("CSV faylı").setInputFiles({ name: "p.csv", mimeType: "text/csv", buffer: Buffer.from(content) });
+    await page
+      .getByLabel("CSV faylı")
+      .setInputFiles({ name: "p.csv", mimeType: "text/csv", buffer: Buffer.from(content) });
     await page.getByRole("button", { name: "Import et" }).click();
   };
   await upload(csv);
@@ -87,7 +102,9 @@ test("oyun lisenziyası yazıldıqdan sonra satışa açılır", async ({ page }
   await page.getByRole("link", { name: "Portal 2", exact: true }).click();
   await page.getByLabel("Lisenziya növü").selectOption("LICENSED_KEY");
   await page.getByRole("button", { name: "Yadda saxla" }).click();
-  await expect(page.getByText("Satışı açmaq üçün müqavilə və ya distribütor istinadını yazın").first()).toBeVisible();
+  await expect(
+    page.getByText("Satışı açmaq üçün müqavilə və ya distribütor istinadını yazın").first(),
+  ).toBeVisible();
   await page.getByLabel("Hüququn istinadı").fill("Distribütor X, müqavilə 12/2026");
   await page.getByLabel("Mövcuddur").check();
   await page.getByLabel("Açar / gift sayı").fill("3");
@@ -132,13 +149,13 @@ test("kupon, banner, parametr dəyişikliyi saytda dərhal görünür; açıq te
   await page.getByLabel("Kod").fill("yay15");
   await page.getByLabel("Dəyər").fill("15");
   await page.getByRole("button", { name: "Yadda saxla" }).click();
-  await expect(page.getByRole("cell", { name: "YAY15" })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "YAY15", exact: true })).toBeVisible();
 
   await page.goto("/admin/bannerler");
   await page.getByRole("button", { name: /Bakı daxilində.*redaktə et/ }).click();
   await page.getByLabel("Başlıq").fill("Yeni elan mətni");
   await page.getByRole("button", { name: "Yadda saxla" }).click();
-  await expect(page.getByRole("cell", { name: "Yeni elan mətni" })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "Yeni elan mətni", exact: true })).toBeVisible();
 
   await page.goto("/admin/parametrler");
   await page.getByLabel("Telefon", { exact: true }).fill("+994 00 111 22 33");

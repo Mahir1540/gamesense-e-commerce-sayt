@@ -1,0 +1,40 @@
+# .env faylında POSTGRES_PASSWORD, ADMIN_EMAIL, ADMIN_PASSWORD və APP_URL yazın.
+x-database: &database
+  DATABASE_URL: postgresql://gamesense:${POSTGRES_PASSWORD:?.env faylında POSTGRES_PASSWORD yazın}@db:5432/gamesense?schema=public
+  DIRECT_DATABASE_URL: ""
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: gamesense
+      POSTGRES_DB: gamesense
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gamesense"]
+      interval: 5s
+      retries: 20
+
+  setup:
+    build: { context: ., target: setup }
+    env_file: .env
+    environment: *database
+    depends_on: { db: { condition: service_healthy } }
+
+  app:
+    build: { context: ., target: app }
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      <<: *database
+      UPLOAD_DIR: /app/uploads
+    # Yalnız lokal ünvan: internetə nginx/Caddy vasitəsilə açın (README).
+    ports: ["127.0.0.1:3000:3000"]
+    volumes: ["uploads:/app/uploads"]
+    depends_on: { setup: { condition: service_completed_successfully } }
+
+volumes:
+  db:
+  uploads:

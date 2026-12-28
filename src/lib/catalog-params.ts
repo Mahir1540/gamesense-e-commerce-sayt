@@ -26,7 +26,10 @@ const CONNECTIVITY = { kabelli: "WIRED", simsiz: "WIRELESS" } as const;
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?.trim().slice(0, 100) ?? "";
 const many = (v: string | string[] | undefined) =>
-  (Array.isArray(v) ? v : v ? [v] : []).map((x) => x.trim().slice(0, 60)).filter(Boolean).slice(0, 20);
+  (Array.isArray(v) ? v : v ? [v] : [])
+    .map((x) => x.trim().slice(0, 60))
+    .filter(Boolean)
+    .slice(0, 20);
 const money = (v: string) => (v ? parseMoney(v) : null);
 
 export function parseCatalogParams(raw: RawParams): CatalogFilters {
@@ -41,7 +44,9 @@ export function parseCatalogParams(raw: RawParams): CatalogFilters {
     switches: many(raw.switch),
     sensors: many(raw.sensor),
     genres: many(raw.janr).filter((g) => (GENRES as readonly string[]).includes(g)),
-    connectivity: many(raw.baglanti).flatMap((c) => (c in CONNECTIVITY ? [CONNECTIVITY[c as keyof typeof CONNECTIVITY]] : [])),
+    connectivity: many(raw.baglanti).flatMap((c) =>
+      c in CONNECTIVITY ? [CONNECTIVITY[c as keyof typeof CONNECTIVITY]] : [],
+    ),
     min: money(one(raw.min)),
     max: money(one(raw.max)),
     dpi: Number.isInteger(dpi) && dpi > 0 && dpi <= 100_000 ? dpi : null,

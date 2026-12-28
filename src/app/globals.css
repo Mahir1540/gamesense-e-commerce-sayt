@@ -60,18 +60,47 @@
 }
 
 @keyframes key {
-  0%, 55%, 100% { background-color: #16223d; box-shadow: inset 0 -3px 0 #0a1122; }
-  22% { background-color: #0a66ff; box-shadow: inset 0 -3px 0 #0647b8, 0 0 18px #0a66ff99; }
+  0%,
+  55%,
+  100% {
+    background-color: #16223d;
+    box-shadow: inset 0 -3px 0 #0a1122;
+  }
+  22% {
+    background-color: #0a66ff;
+    box-shadow:
+      inset 0 -3px 0 #0647b8,
+      0 0 18px #0a66ff99;
+  }
 }
 
 @layer base {
-  * { @apply border-border; }
-  html { scroll-behavior: smooth; }
-  body { @apply bg-background text-foreground font-sans antialiased; }
-  h1, h2, h3 { text-wrap: balance; }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  button:not(:disabled), [role="button"] { cursor: pointer; }
-  ::selection { background: var(--primary); color: #fff; }
+  * {
+    @apply border-border;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  [role="button"] {
+    cursor: pointer;
+  }
+  ::selection {
+    background: var(--primary);
+    color: #fff;
+  }
 }
 
 @utility display {
@@ -94,7 +123,9 @@
     border-radius: 5px;
     background: var(--slash, var(--primary));
     transform: skewX(-12deg);
-    transition: background-color 150ms, box-shadow 150ms;
+    transition:
+      background-color 150ms,
+      box-shadow 150ms;
   }
 }
 
@@ -112,5 +143,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after { animation: none !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -12,10 +12,24 @@ export default async function Page() {
   return (
     <>
       <PageHead title="Ana səhifə bölmələri" text="Bölmələrin sırasını, başlığını və görünməsini dəyişin." />
-      <CrudManager entity="homeSection" head={["Başlıq", "Alt mətn", "Say", "Sıra"]} rows={rows.map((r) => (
-        { id: r.id, label: r.title, deleted: false, active: r.isActive, cells: [r.title, r.subtitle || "—", String(r.itemLimit), String(r.sortOrder)],
-          values: { title: r.title, subtitle: r.subtitle, itemLimit: String(r.itemLimit), sortOrder: String(r.sortOrder), isActive: r.isActive } }
-      ))} />
+      <CrudManager
+        entity="homeSection"
+        head={["Başlıq", "Alt mətn", "Say", "Sıra"]}
+        rows={rows.map((r) => ({
+          id: r.id,
+          label: r.title,
+          deleted: false,
+          active: r.isActive,
+          cells: [r.title, r.subtitle || "—", String(r.itemLimit), String(r.sortOrder)],
+          values: {
+            title: r.title,
+            subtitle: r.subtitle,
+            itemLimit: String(r.itemLimit),
+            sortOrder: String(r.sortOrder),
+            isActive: r.isActive,
+          },
+        }))}
+      />
     </>
   );
 }

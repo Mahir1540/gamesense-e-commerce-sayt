@@ -18,5 +18,15 @@ export default defineConfig({
     { name: "desktop", use: { ...devices["Desktop Chrome"] }, testIgnore: /mobile/ },
     { name: "mobile", use: { ...devices["Pixel 7"] }, testMatch: /mobile/ },
   ],
-  webServer: { command: `npm run start -- -p ${PORT}`, port: PORT, env: { DATABASE_URL, APP_URL: `http://localhost:${PORT}`, UPLOAD_DIR: "./test-results/uploads", STORAGE_DRIVER: "local", SMTP_HOST: "" } },
+  webServer: {
+    command: `npm run start -- -p ${PORT}`,
+    port: PORT,
+    env: {
+      DATABASE_URL,
+      APP_URL: `http://localhost:${PORT}`,
+      UPLOAD_DIR: "./test-results/uploads",
+      STORAGE_DRIVER: "local",
+      SMTP_HOST: "",
+    },
+  },
 });

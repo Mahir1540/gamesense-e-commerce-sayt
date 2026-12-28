@@ -12,7 +12,13 @@ export const POST = api(async (req) => {
   if (file.size > 3_000_000) throw new AppError("CSV 3 MB-dan böyük olmamalıdır.", 413);
   const result = await importProducts(await file.text());
   if (!result.errors.length) {
-    await audit(admin.id, "import", "product", null, `${result.created} yeni, ${result.updated} yenilənən məhsul`);
+    await audit(
+      admin.id,
+      "import",
+      "product",
+      null,
+      `${result.created} yeni, ${result.updated} yenilənən məhsul`,
+    );
     refreshStore();
   }
   return result;

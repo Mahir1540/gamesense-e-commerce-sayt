@@ -25,36 +25,87 @@ export function SearchBox({ className }: { className?: string }) {
 
   const { data, isFetching } = useQuery({
     queryKey: ["suggest", term],
-    queryFn: ({ signal }) => api<{ items: ProductCard[] }>(`/api/search?q=${encodeURIComponent(term)}`, { signal }),
+    queryFn: ({ signal }) =>
+      api<{ items: ProductCard[] }>(`/api/search?q=${encodeURIComponent(term)}`, { signal }),
     enabled: term.length >= 2,
   });
   const show = open && term.length >= 2;
 
   return (
     <form
-      ref={box} role="search" className={cn("relative", className)}
-      onSubmit={(e) => { e.preventDefault(); setOpen(false); if (text.trim()) router.push(`/mehsullar?q=${encodeURIComponent(text.trim())}`); }}
-      onBlur={(e) => { if (!box.current?.contains(e.relatedTarget)) setOpen(false); }}
-      onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}
+      ref={box}
+      role="search"
+      className={cn("relative", className)}
+      onSubmit={(e) => {
+        e.preventDefault();
+        setOpen(false);
+        if (text.trim()) router.push(`/mehsullar?q=${encodeURIComponent(text.trim())}`);
+      }}
+      onBlur={(e) => {
+        if (!box.current?.contains(e.relatedTarget)) setOpen(false);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") setOpen(false);
+      }}
     >
       <input
-        type="search" value={text} aria-label="Məhsul axtar" placeholder="Maus, klaviatura, SKU…" autoComplete="off" enterKeyHint="search"
-        onChange={(e) => { setText(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)}
-        className="h-11 w-full rounded-md border border-input bg-card pr-12 pl-4 text-base placeholder:text-muted-foreground hover:border-accent/60 md:text-sm"
+        type="search"
+        value={text}
+        aria-label="Məhsul axtar"
+        placeholder="Maus, klaviatura, SKU…"
+        autoComplete="off"
+        enterKeyHint="search"
+        onChange={(e) => {
+          setText(e.target.value);
+          setOpen(true);
+        }}
+        onFocus={() => setOpen(true)}
+        className="border-input bg-card placeholder:text-muted-foreground hover:border-accent/60 h-11 w-full rounded-md border pr-12 pl-4 text-base md:text-sm"
       />
-      <button type="submit" aria-label="Axtar" className="absolute top-0 right-0 grid size-11 place-items-center text-muted-foreground hover:text-accent"><Search className="size-5" /></button>
+      <button
+        type="submit"
+        aria-label="Axtar"
+        className="text-muted-foreground hover:text-accent absolute top-0 right-0 grid size-11 place-items-center"
+      >
+        <Search className="size-5" />
+      </button>
       {show && (
-        <div className="absolute inset-x-0 top-full z-50 mt-1.5 overflow-hidden rounded-lg border bg-card shadow-2xl" aria-live="polite">
+        <div
+          className="bg-card absolute inset-x-0 top-full z-50 mt-1.5 overflow-hidden rounded-lg border shadow-2xl"
+          aria-live="polite"
+        >
           {data?.items.map((p) => (
-            <Link key={p.id} href={p.href} onClick={() => setOpen(false)} className="flex items-center gap-3 px-3 py-2 hover:bg-raised focus-visible:bg-raised">
-              <ProductImage src={p.image} alt="" art={p.art === "game" ? "set" : p.art} sizes="44px" className="size-11 shrink-0 rounded" />
+            <Link
+              key={p.id}
+              href={p.href}
+              onClick={() => setOpen(false)}
+              className="hover:bg-raised focus-visible:bg-raised flex items-center gap-3 px-3 py-2"
+            >
+              <ProductImage
+                src={p.image}
+                alt=""
+                art={p.art === "game" ? "set" : p.art}
+                sizes="44px"
+                className="size-11 shrink-0 rounded"
+              />
               <span className="min-w-0 grow truncate text-sm">{p.name}</span>
               <span className="text-sm font-semibold whitespace-nowrap">{formatMoney(p.price)}</span>
             </Link>
           ))}
-          {!data && isFetching && <p className="px-4 py-3 text-sm text-muted-foreground">Axtarılır…</p>}
-          {data?.items.length === 0 && <p className="px-4 py-3 text-sm text-muted-foreground">“{term}” üzrə nəticə yoxdur. Brend və ya model adını yoxlayın.</p>}
-          {!!data?.items.length && <button type="submit" className="w-full border-t px-4 py-3 text-left text-sm font-semibold text-accent hover:bg-raised">Bütün nəticələrə bax</button>}
+          {!data && isFetching && <p className="text-muted-foreground px-4 py-3 text-sm">Axtarılır…</p>}
+          {data?.items.length === 0 && (
+            <p className="text-muted-foreground px-4 py-3 text-sm">
+              “{term}” üzrə nəticə yoxdur. Brend və ya model adını yoxlayın.
+            </p>
+          )}
+          {!!data?.items.length && (
+            <button
+              type="submit"
+              className="text-accent hover:bg-raised w-full border-t px-4 py-3 text-left text-sm font-semibold"
+            >
+              Bütün nəticələrə bax
+            </button>
+          )}
         </div>
       )}
     </form>

@@ -17,19 +17,47 @@ export const buttonVariants = cva(
         whatsapp: "bg-[#0f7a40] text-white hover:bg-[#12914c]",
         link: "h-auto! px-0! text-accent underline-offset-4 hover:underline",
       },
-      size: { default: "h-11 px-5", sm: "h-9 px-3.5", lg: "h-13 px-7 text-base", icon: "size-11", "icon-sm": "size-9" },
+      size: {
+        default: "h-11 px-5",
+        sm: "h-9 px-3.5",
+        lg: "h-13 px-7 text-base",
+        icon: "size-11",
+        "icon-sm": "size-9",
+      },
     },
     defaultVariants: { variant: "default", size: "default" },
   },
 );
 
-type Props = ComponentProps<"button"> & VariantProps<typeof buttonVariants> & { asChild?: boolean; loading?: boolean };
+type Props = ComponentProps<"button"> &
+  VariantProps<typeof buttonVariants> & { asChild?: boolean; loading?: boolean };
 
-export function Button({ className, variant, size, asChild, loading, disabled, children, type = "button", ...props }: Props) {
+export function Button({
+  className,
+  variant,
+  size,
+  asChild,
+  loading,
+  disabled,
+  children,
+  type = "button",
+  ...props
+}: Props) {
   const classes = cn(buttonVariants({ variant, size }), className);
-  if (asChild) return <Slot.Root className={classes} {...props}>{children}</Slot.Root>;
+  if (asChild)
+    return (
+      <Slot.Root className={classes} {...props}>
+        {children}
+      </Slot.Root>
+    );
   return (
-    <button type={type} className={classes} disabled={disabled || loading} aria-busy={loading || undefined} {...props}>
+    <button
+      type={type}
+      className={classes}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+      {...props}
+    >
       {loading && <Loader2 className="animate-spin" aria-hidden />}
       {children}
     </button>

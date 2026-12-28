@@ -13,12 +13,36 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
   await requireAdminPage();
   const search = await searchParams;
   const page = pageOf(search);
-  const [total, rows] = await Promise.all([db.newsletterSubscriber.count(), db.newsletterSubscriber.findMany({ orderBy: { createdAt: "desc" }, skip: (page - 1) * SIZE, take: SIZE })]);
+  const [total, rows] = await Promise.all([
+    db.newsletterSubscriber.count(),
+    db.newsletterSubscriber.findMany({ orderBy: { createdAt: "desc" }, skip: (page - 1) * SIZE, take: SIZE }),
+  ]);
   return (
     <>
-      <PageHead title="Abunəçilər" text={`${total} ünvan. Məktub göndərmək üçün siyahını email xidmətinizə köçürün.`} />
-      {rows.length === 0 ? <EmptyState title="Hələ abunəçi yoxdur" /> : <Table head={["Email", "Tarix", ""]}>{rows.map((s) => <tr key={s.id}><td>{s.email}</td><td className="text-muted-foreground">{formatDate(s.createdAt)}</td><td className="text-right"><SubscriberDelete id={s.id} email={s.email} /></td></tr>)}</Table>}
-      <Pager page={page} pages={Math.ceil(total / SIZE)} href={(n) => withParams("/admin/abuneler", search, { sehife: String(n) })} />
+      <PageHead
+        title="Abunəçilər"
+        text={`${total} ünvan. Məktub göndərmək üçün siyahını email xidmətinizə köçürün.`}
+      />
+      {rows.length === 0 ? (
+        <EmptyState title="Hələ abunəçi yoxdur" />
+      ) : (
+        <Table head={["Email", "Tarix", ""]}>
+          {rows.map((s) => (
+            <tr key={s.id}>
+              <td>{s.email}</td>
+              <td className="text-muted-foreground">{formatDate(s.createdAt)}</td>
+              <td className="text-right">
+                <SubscriberDelete id={s.id} email={s.email} />
+              </td>
+            </tr>
+          ))}
+        </Table>
+      )}
+      <Pager
+        page={page}
+        pages={Math.ceil(total / SIZE)}
+        href={(n) => withParams("/admin/abuneler", search, { sehife: String(n) })}
+      />
     </>
   );
 }

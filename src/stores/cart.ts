@@ -7,7 +7,8 @@ export interface CartLine {
   variantId: string | null;
   quantity: number;
 }
-export const lineKey = (l: Pick<CartLine, "productId" | "variantId">) => `${l.productId}:${l.variantId ?? ""}`;
+export const lineKey = (l: Pick<CartLine, "productId" | "variantId">) =>
+  `${l.productId}:${l.variantId ?? ""}`;
 const MAX = 20;
 
 interface CartState {
@@ -29,10 +30,20 @@ export const useCart = create<CartState>()(
         set(({ lines }) => {
           const key = lineKey(line);
           const found = lines.some((l) => lineKey(l) === key);
-          return { lines: found ? lines.map((l) => (lineKey(l) === key ? { ...l, quantity: Math.min(MAX, l.quantity + line.quantity) } : l)) : [...lines, line] };
+          return {
+            lines: found
+              ? lines.map((l) =>
+                  lineKey(l) === key ? { ...l, quantity: Math.min(MAX, l.quantity + line.quantity) } : l,
+                )
+              : [...lines, line],
+          };
         }),
       setQuantity: (key, quantity) =>
-        set(({ lines }) => ({ lines: lines.map((l) => (lineKey(l) === key ? { ...l, quantity: Math.min(MAX, Math.max(1, quantity)) } : l)) })),
+        set(({ lines }) => ({
+          lines: lines.map((l) =>
+            lineKey(l) === key ? { ...l, quantity: Math.min(MAX, Math.max(1, quantity)) } : l,
+          ),
+        })),
       remove: (key) => set(({ lines }) => ({ lines: lines.filter((l) => lineKey(l) !== key) })),
       setCoupon: (coupon) => set({ coupon }),
       clear: () => set({ lines: [], coupon: "" }),

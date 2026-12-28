@@ -23,14 +23,18 @@ export function proxy(req: NextRequest) {
   const headers = new Headers(req.headers);
   headers.set("x-nonce", nonce);
   headers.set("content-security-policy", csp);
-  headers.set("x-theme", pathname.startsWith("/admin") && req.cookies.get("gs_theme")?.value === "light" ? "light" : "dark");
+  headers.set(
+    "x-theme",
+    pathname.startsWith("/admin") && req.cookies.get("gs_theme")?.value === "light" ? "light" : "dark",
+  );
   const res = NextResponse.next({ request: { headers } });
   res.headers.set("Content-Security-Policy", csp);
   res.headers.set("X-Content-Type-Options", "nosniff");
   res.headers.set("X-Frame-Options", "DENY");
   res.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   res.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
-  if (process.env.APP_URL?.startsWith("https://")) res.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  if (process.env.APP_URL?.startsWith("https://"))
+    res.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
   return res;
 }
 

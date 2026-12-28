@@ -23,11 +23,25 @@ export const LICENSE_STATUS = {
   LICENSED_KEY: "Lisenziyalı Steam açarı",
   OFFICIAL_GIFT: "Rəsmi gift",
 } as const;
-export const REVIEW_STATUS = { PENDING: "Yoxlanılır", APPROVED: "Dərc olunub", REJECTED: "Rədd edilib" } as const;
+export const REVIEW_STATUS = {
+  PENDING: "Yoxlanılır",
+  APPROVED: "Dərc olunub",
+  REJECTED: "Rədd edilib",
+} as const;
 
 export const GENRES = [
-  "Action", "Adventure", "RPG", "Horror", "Open World", "Story Rich",
-  "Shooter", "Strategy", "Racing", "Co-op", "Indie", "Souls-like",
+  "Action",
+  "Adventure",
+  "RPG",
+  "Horror",
+  "Open World",
+  "Story Rich",
+  "Shooter",
+  "Strategy",
+  "Racing",
+  "Co-op",
+  "Indie",
+  "Souls-like",
 ] as const;
 
 export const SORTS = {
