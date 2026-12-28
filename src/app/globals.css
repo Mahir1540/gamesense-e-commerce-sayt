@@ -1,0 +1,116 @@
+@import "tailwindcss";
+@import "@fontsource-variable/onest/wght.css";
+@import "@fontsource-variable/saira/wdth.css";
+@import "@fontsource-variable/saira/wdth-italic.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #060a14;
+  --foreground: #eef3ff;
+  --card: #0c1322;
+  --raised: #131d33;
+  --border: #1f2c48;
+  --input: #2b3b5e;
+  --muted-foreground: #9aa8c4;
+  --primary: #0a66ff;
+  --primary-foreground: #ffffff;
+  --accent: #6ba3ff;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --destructive: #ff7b88;
+  --destructive-solid: #c8283c;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --background: #f3f6fb;
+  --foreground: #0c1424;
+  --card: #ffffff;
+  --raised: #e9eef7;
+  --border: #d5deec;
+  --input: #a9b6cd;
+  --muted-foreground: #51607c;
+  --accent: #0a55d6;
+  --success: #12733a;
+  --warning: #8a5a00;
+  --destructive: #b3142b;
+}
+
+@theme inline {
+  --font-sans: "Onest Variable", system-ui, sans-serif;
+  --font-display: "Saira Variable", "Onest Variable", sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-raised: var(--raised);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-destructive: var(--destructive);
+  --color-destructive-solid: var(--destructive-solid);
+  --animate-key: key 5s ease-in-out infinite;
+}
+
+@keyframes key {
+  0%, 55%, 100% { background-color: #16223d; box-shadow: inset 0 -3px 0 #0a1122; }
+  22% { background-color: #0a66ff; box-shadow: inset 0 -3px 0 #0647b8, 0 0 18px #0a66ff99; }
+}
+
+@layer base {
+  * { @apply border-border; }
+  html { scroll-behavior: smooth; }
+  body { @apply bg-background text-foreground font-sans antialiased; }
+  h1, h2, h3 { text-wrap: balance; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button:not(:disabled), [role="button"] { cursor: pointer; }
+  ::selection { background: var(--primary); color: #fff; }
+}
+
+@utility display {
+  font-family: var(--font-display);
+  font-stretch: 115%;
+  font-weight: 750;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+}
+
+/* Loqodakı G və S arasındakı maili kəsik: əsas düymə və nişanlarda təkrarlanır. */
+@utility slash {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 5px;
+    background: var(--slash, var(--primary));
+    transform: skewX(-12deg);
+    transition: background-color 150ms, box-shadow 150ms;
+  }
+}
+
+@utility shell {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 82rem;
+  padding-inline: clamp(1rem, 3vw, 2rem);
+}
+
+@utility scroll-row {
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

@@ -1,0 +1,452 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum ProductKind {
+  ACCESSORY
+  GAME
+}
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum Connectivity {
+  WIRED
+  WIRELESS
+  HYBRID
+}
+
+/// CATALOG_ONLY: satış hüququ yoxdur, checkout bağlıdır.
+enum LicenseStatus {
+  CATALOG_ONLY
+  LICENSED_KEY
+  OFFICIAL_GIFT
+}
+
+enum OrderStatus {
+  NEW
+  CONFIRMED
+  PREPARING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum OrderChannel {
+  WEB
+  WHATSAPP
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum CouponType {
+  PERCENT
+  FIXED
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum BannerPlacement {
+  HERO
+  CAMPAIGN
+  TOPBAR
+}
+
+enum HomeSectionType {
+  BRANDS
+  CATEGORIES
+  WEEKLY
+  CAMPAIGNS
+  BESTSELLERS
+  NEW_ARRIVALS
+  BUNDLES
+  STEAM
+  FAQ
+  WHATSAPP
+}
+
+model User {
+  id           String               @id @default(cuid())
+  email        String               @unique
+  passwordHash String
+  name         String
+  phone        String?
+  role         Role                 @default(CUSTOMER)
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+  deletedAt    DateTime?
+  sessions     Session[]
+  resetTokens  PasswordResetToken[]
+  addresses    Address[]
+  orders       Order[]
+  reviews      Review[]
+  wishlist     WishlistItem[]
+  auditLogs    AuditLog[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  isAdmin   Boolean  @default(false)
+  ip        String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+}
+
+model Address {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label     String
+  city      String
+  line      String
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String    @default("")
+  art         String    @default("set")
+  imageUrl    String?
+  sortOrder   Int       @default(0)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+  products    Product[]
+}
+
+model Brand {
+  id        String    @id @default(cuid())
+  name      String
+  slug      String    @unique
+  logoUrl   String?
+  sortOrder Int       @default(0)
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+  products  Product[]
+}
+
+/// Bütün məbləğlər qəpiklə (Int) saxlanılır.
+model Product {
+  id               String           @id @default(cuid())
+  kind             ProductKind      @default(ACCESSORY)
+  status           ProductStatus    @default(DRAFT)
+  name             String
+  slug             String           @unique
+  sku              String           @unique
+  brandId          String?
+  brand            Brand?           @relation(fields: [brandId], references: [id])
+  categoryId       String
+  category         Category         @relation(fields: [categoryId], references: [id])
+  price            Int
+  oldPrice         Int?
+  /// oldPrice/price-dan hesablanır, sıralama üçün saxlanılır.
+  discountPercent  Int              @default(0)
+  stock            Int              @default(0)
+  lowStockAt       Int              @default(5)
+  shortDescription String           @default("")
+  description      String           @default("")
+  specs            Json             @default("[]")
+  colors           String[]
+  switchType       String?
+  sensorType       String?
+  dpi              Int?
+  connectivity     Connectivity?
+  warrantyMonths   Int              @default(0)
+  isFeatured       Boolean          @default(false)
+  isBestseller     Boolean          @default(false)
+  isNew            Boolean          @default(false)
+  isCampaign       Boolean          @default(false)
+  salesCount       Int              @default(0)
+  ratingAvg        Float            @default(0)
+  ratingCount      Int              @default(0)
+  seoTitle         String?
+  seoDescription   String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  deletedAt        DateTime?
+  images           ProductImage[]
+  variants         ProductVariant[]
+  game             GameDetails?
+  reviews          Review[]
+  wishlist         WishlistItem[]
+  orderItems       OrderItem[]
+
+  @@index([status, deletedAt, kind, categoryId])
+  @@index([brandId])
+  @@index([price])
+  @@index([createdAt])
+}
+
+/// sortOrder = 0 olan şəkil əsas şəkildir.
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String  @default("")
+  sortOrder Int     @default(0)
+
+  @@index([productId, sortOrder])
+}
+
+model ProductVariant {
+  id         String      @id @default(cuid())
+  productId  String
+  product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name       String
+  sku        String      @unique
+  colorHex   String?
+  priceDelta Int         @default(0)
+  stock      Int         @default(0)
+  sortOrder  Int         @default(0)
+  orderItems OrderItem[]
+
+  @@index([productId])
+}
+
+model GameDetails {
+  productId     String        @id
+  product       Product       @relation(fields: [productId], references: [id], onDelete: Cascade)
+  developer     String
+  publisher     String
+  releaseDate   DateTime?     @db.Date
+  genres        String[]
+  platforms     String[]
+  languages     String[]
+  steamAppId    Int?          @unique
+  /// Rəsmi mağaza səhifəsi. Steam-də olmayan oyunlar üçün boş qala bilər.
+  steamUrl      String?
+  licenseStatus LicenseStatus @default(CATALOG_ONLY)
+  /// Satış hüququnu təsdiqləyən müqavilə/distribütor istinadı (yalnız admin görür).
+  licenseNote   String        @default("")
+  isAvailable   Boolean       @default(false)
+}
+
+model Review {
+  id        String       @id @default(cuid())
+  productId String
+  product   Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rating    Int
+  body      String
+  status    ReviewStatus @default(PENDING)
+  createdAt DateTime     @default(now())
+
+  @@unique([productId, userId])
+  @@index([status])
+}
+
+model WishlistItem {
+  userId    String
+  productId String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, productId])
+}
+
+model Coupon {
+  id          String     @id @default(cuid())
+  code        String     @unique
+  type        CouponType
+  /// PERCENT: 1-100, FIXED: qəpik
+  value       Int
+  minSubtotal Int        @default(0)
+  usageLimit  Int?
+  usedCount   Int        @default(0)
+  startsAt    DateTime?
+  endsAt      DateTime?
+  isActive    Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  deletedAt   DateTime?
+}
+
+model Order {
+  id             String               @id @default(cuid())
+  number         String               @unique
+  accessToken    String               @unique
+  idempotencyKey String               @unique
+  userId         String?
+  user           User?                @relation(fields: [userId], references: [id], onDelete: SetNull)
+  status         OrderStatus          @default(NEW)
+  channel        OrderChannel         @default(WEB)
+  customerName   String
+  phone          String
+  email          String
+  city           String               @default("")
+  address        String               @default("")
+  note           String               @default("")
+  deliveryCode   String
+  deliveryName   String
+  paymentMethod  String
+  paymentStatus  PaymentStatus        @default(PENDING)
+  subtotal       Int
+  discount       Int                  @default(0)
+  shipping       Int                  @default(0)
+  total          Int
+  couponCode     String?
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+  items          OrderItem[]
+  history        OrderStatusHistory[]
+  payments       Payment[]
+
+  @@index([status, createdAt])
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id          String          @id @default(cuid())
+  orderId     String
+  order       Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String?
+  product     Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
+  variantId   String?
+  variant     ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  name        String
+  variantName String?
+  sku         String
+  unitPrice   Int
+  quantity    Int
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model OrderStatusHistory {
+  id        String      @id @default(cuid())
+  orderId   String
+  order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status    OrderStatus
+  note      String      @default("")
+  createdAt DateTime    @default(now())
+
+  @@index([orderId])
+}
+
+model Payment {
+  id          String        @id @default(cuid())
+  orderId     String
+  order       Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  provider    String
+  providerRef String?
+  amount      Int
+  status      PaymentStatus @default(PENDING)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@unique([provider, providerRef])
+  @@index([orderId])
+}
+
+model Banner {
+  id        String          @id @default(cuid())
+  placement BannerPlacement
+  title     String
+  subtitle  String          @default("")
+  ctaText   String          @default("")
+  ctaHref   String          @default("")
+  imageUrl  String?
+  sortOrder Int             @default(0)
+  isActive  Boolean         @default(true)
+  startsAt  DateTime?
+  endsAt    DateTime?
+  createdAt DateTime        @default(now())
+  deletedAt DateTime?
+
+  @@index([placement, isActive])
+}
+
+model HomeSection {
+  id        String          @id @default(cuid())
+  type      HomeSectionType @unique
+  title     String
+  subtitle  String          @default("")
+  itemLimit Int             @default(8)
+  sortOrder Int             @default(0)
+  isActive  Boolean         @default(true)
+}
+
+model SiteSetting {
+  key       String   @id
+  data      Json
+  updatedAt DateTime @updatedAt
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  entity    String
+  entityId  String?
+  summary   String
+  data      Json?
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([entity, entityId])
+}
+
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
+}

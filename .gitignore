@@ -1,0 +1,16 @@
+node_modules
+.next
+next-env.d.ts
+*.tsbuildinfo
+src/generated
+.env
+.env.*
+!.env.example
+/uploads
+playwright-report
+test-results
+.vercel
+backups
+*.log
+.DS_Store
+AGENTS.md
